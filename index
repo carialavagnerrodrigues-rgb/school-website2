@@ -1,0 +1,1847 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>AcademiaPro — Sistema de Gestão Escolar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;0,900;1,300&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --c-bg:#fafaf8;
+  --c-surface:#ffffff;
+  --c-surface2:#f4f3ef;
+  --c-border:#e8e4dc;
+  --c-border2:#d4cfc4;
+  --c-ink:#1c1917;
+  --c-ink2:#57534e;
+  --c-ink3:#a8a29e;
+  --c-gold:#c8932a;
+  --c-gold-light:#fef3c7;
+  --c-gold-bg:#fffbeb;
+  --c-green:#15803d;
+  --c-green-bg:#dcfce7;
+  --c-red:#b91c1c;
+  --c-red-bg:#fee2e2;
+  --c-blue:#1d4ed8;
+  --c-blue-bg:#dbeafe;
+  --c-teal:#0f766e;
+  --c-teal-bg:#ccfbf1;
+  --c-orange:#c2410c;
+  --c-orange-bg:#ffedd5;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);
+  --shadow-md:0 4px 16px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.05);
+  --shadow-lg:0 20px 60px rgba(0,0,0,.12),0 8px 24px rgba(0,0,0,.08);
+  --shadow-xl:0 40px 100px rgba(0,0,0,.18),0 16px 40px rgba(0,0,0,.1);
+  --r:10px;
+  --r-lg:16px;
+  --r-xl:20px;
+  --sidebar-w:256px;
+}
+html{font-size:15px;scroll-behavior:smooth;}
+body{
+  font-family:'Instrument Sans',sans-serif;
+  background:var(--c-bg);
+  color:var(--c-ink);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--c-border2);border-radius:10px;}
+::-webkit-scrollbar-thumb:hover{background:var(--c-ink3);}
+
+/* ═══════════════════════════════════════════════════════════
+   ANIMATIONS
+═══════════════════════════════════════════════════════════ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.95);}to{opacity:1;transform:scale(1);}}
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes countUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+@keyframes slideInLeft{from{transform:translateX(-100%);opacity:0;}to{transform:translateX(0);opacity:1;}}
+
+/* ═══════════════════════════════════════════════════════════
+   LOGIN
+═══════════════════════════════════════════════════════════ */
+#login-screen{
+  min-height:100vh;display:flex;
+  background:var(--c-ink);
+  position:relative;overflow:hidden;
+}
+.login-deco{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 60% 50% at 20% 50%, rgba(200,147,42,.12) 0%, transparent 60%),radial-gradient(ellipse 40% 60% at 80% 30%, rgba(200,147,42,.06) 0%, transparent 50%);}
+.login-lines{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);background-size:60px 60px;}
+.login-left{flex:1;display:flex;flex-direction:column;justify-content:center;padding:80px;position:relative;border-right:1px solid rgba(255,255,255,.06);}
+.login-brand{display:flex;align-items:center;gap:12px;margin-bottom:60px;}
+.login-brand-icon{width:44px;height:44px;background:var(--c-gold);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 0 32px rgba(200,147,42,.4);}
+.login-brand-name{font-family:'Fraunces',serif;font-size:22px;font-weight:900;color:#fff;letter-spacing:-.3px;}
+.login-brand-name em{color:var(--c-gold);font-style:normal;}
+.login-headline{font-family:'Fraunces',serif;font-size:52px;font-weight:900;color:#fff;line-height:1.05;letter-spacing:-1px;margin-bottom:20px;}
+.login-headline em{font-style:italic;font-weight:300;color:rgba(255,255,255,.4);}
+.login-desc{font-size:15px;color:rgba(255,255,255,.4);line-height:1.7;max-width:380px;}
+.login-features{margin-top:48px;display:flex;flex-direction:column;gap:14px;}
+.login-feature{display:flex;align-items:center;gap:12px;font-size:13px;color:rgba(255,255,255,.5);}
+.login-feature-dot{width:6px;height:6px;border-radius:50%;background:var(--c-gold);flex-shrink:0;}
+.login-right{width:520px;display:flex;align-items:center;justify-content:center;padding:60px 64px;position:relative;}
+.login-card{width:100%;animation:fadeUp .6s ease;}
+.login-card-title{font-family:'Fraunces',serif;font-size:32px;font-weight:600;color:#fff;margin-bottom:6px;}
+.login-card-sub{font-size:13px;color:rgba(255,255,255,.35);margin-bottom:36px;}
+.role-selector{display:flex;gap:8px;margin-bottom:28px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:5px;}
+.role-btn{flex:1;padding:9px 8px;border-radius:9px;border:none;cursor:pointer;font-family:'Instrument Sans',sans-serif;font-size:12px;font-weight:600;color:rgba(255,255,255,.4);background:transparent;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.role-btn .rb-icon{font-size:18px;}
+.role-btn:hover{color:rgba(255,255,255,.7);}
+.role-btn.active{background:rgba(200,147,42,.15);color:var(--c-gold);box-shadow:0 2px 8px rgba(0,0,0,.2);}
+.form-field{margin-bottom:18px;}
+.form-label{display:block;font-size:11px;font-weight:600;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.form-input{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:var(--r);padding:12px 16px;color:#fff;font-family:'Instrument Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s,background .2s,box-shadow .2s;}
+.form-input:focus{border-color:rgba(200,147,42,.6);background:rgba(200,147,42,.05);box-shadow:0 0 0 3px rgba(200,147,42,.1);}
+.form-input::placeholder{color:rgba(255,255,255,.2);}
+.login-err{background:rgba(185,28,28,.15);border:1px solid rgba(185,28,28,.3);border-radius:var(--r);padding:10px 14px;font-size:12px;color:#fca5a5;margin-bottom:16px;display:none;}
+.btn-login{width:100%;background:var(--c-gold);color:var(--c-ink);border:none;border-radius:var(--r);padding:14px;font-family:'Instrument Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:.3px;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;}
+.btn-login:hover{background:#d4a132;box-shadow:0 8px 24px rgba(200,147,42,.4);transform:translateY(-1px);}
+.login-demo{margin-top:20px;padding:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:var(--r);}
+.login-demo-title{font-size:10px;font-weight:600;color:rgba(255,255,255,.2);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.login-demo-row{display:flex;gap:8px;flex-wrap:wrap;}
+.login-demo-pill{font-size:11px;color:rgba(255,255,255,.35);background:rgba(255,255,255,.05);border-radius:20px;padding:3px 10px;cursor:pointer;transition:all .2s;font-family:'JetBrains Mono',monospace;}
+.login-demo-pill:hover{color:var(--c-gold);background:rgba(200,147,42,.1);}
+
+/* ═══════════════════════════════════════════════════════════
+   APP SHELL
+═══════════════════════════════════════════════════════════ */
+#app{display:none;flex-direction:row;min-height:100vh;}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);background:var(--c-ink);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:200;transition:transform .3s cubic-bezier(.4,0,.2,1);}
+.sidebar-header{padding:20px 18px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:10px;}
+.sidebar-logo-icon{width:36px;height:36px;background:var(--c-gold);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.sidebar-logo-text{font-family:'Fraunces',serif;font-size:17px;font-weight:900;color:#fff;}
+.sidebar-logo-text em{color:var(--c-gold);font-style:normal;}
+.sidebar-close-btn{display:none;margin-left:auto;background:none;border:none;color:rgba(255,255,255,.4);font-size:20px;cursor:pointer;padding:4px;}
+.sidebar-user-section{padding:14px 14px 12px;border-bottom:1px solid rgba(255,255,255,.06);}
+.sidebar-user-card{display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(255,255,255,.04);border-radius:10px;border:1px solid rgba(255,255,255,.06);}
+.user-avatar{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:14px;font-weight:900;flex-shrink:0;overflow:hidden;}
+.user-avatar img{width:100%;height:100%;object-fit:cover;border-radius:9px;}
+.avatar-admin{background:linear-gradient(135deg,#c8932a,#f59e0b);}
+.avatar-prof{background:linear-gradient(135deg,#0f766e,#14b8a6);}
+.avatar-aluno{background:linear-gradient(135deg,#4f46e5,#7c3aed);}
+.user-details{flex:1;min-width:0;}
+.user-name{font-size:12px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.user-role{font-size:10px;color:rgba(255,255,255,.35);margin-top:1px;}
+.user-status{width:7px;height:7px;border-radius:50%;background:#22c55e;flex-shrink:0;}
+.sidebar-nav{flex:1;padding:14px 10px;overflow-y:auto;}
+.nav-section-label{font-size:9px;font-weight:700;color:rgba(255,255,255,.2);text-transform:uppercase;letter-spacing:1.5px;padding:0 8px;margin-bottom:6px;margin-top:16px;}
+.nav-section-label:first-child{margin-top:0;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;cursor:pointer;color:rgba(255,255,255,.45);font-size:13px;font-weight:500;transition:all .15s;margin-bottom:2px;position:relative;user-select:none;}
+.nav-item:hover{background:rgba(255,255,255,.05);color:rgba(255,255,255,.8);}
+.nav-item.active{background:rgba(200,147,42,.12);color:var(--c-gold);}
+.nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:20px;background:var(--c-gold);border-radius:0 3px 3px 0;}
+.nav-icon{font-size:16px;width:22px;text-align:center;flex-shrink:0;}
+.nav-badge{margin-left:auto;background:var(--c-gold);color:var(--c-ink);font-size:9px;font-weight:700;padding:2px 6px;border-radius:20px;}
+.sidebar-footer{padding:12px 14px 16px;border-top:1px solid rgba(255,255,255,.06);}
+.sidebar-footer-btns{display:flex;gap:6px;}
+.footer-btn{flex:1;padding:8px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);color:rgba(255,255,255,.35);font-size:12px;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px;}
+.footer-btn:hover{background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);}
+.footer-btn.logout:hover{background:rgba(185,28,28,.15);color:#fca5a5;border-color:rgba(185,28,28,.2);}
+
+/* SIDEBAR OVERLAY */
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:150;backdrop-filter:blur(2px);}
+.sidebar-overlay.show{display:block;}
+
+/* MAIN */
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh;background:var(--c-bg);}
+.topbar{background:var(--c-surface);border-bottom:1px solid var(--c-border);height:60px;display:flex;align-items:center;padding:0 24px;position:sticky;top:0;z-index:100;box-shadow:var(--shadow-sm);gap:12px;}
+.topbar-hamburger{display:none;width:34px;height:34px;border-radius:8px;background:var(--c-surface2);border:1px solid var(--c-border);cursor:pointer;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.topbar-title{font-family:'Fraunces',serif;font-size:18px;font-weight:600;color:var(--c-ink);flex:1;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar-search{display:flex;align-items:center;gap:8px;background:var(--c-surface2);border:1px solid var(--c-border);border-radius:var(--r);padding:7px 14px;transition:all .2s;flex-shrink:0;}
+.topbar-search:focus-within{border-color:var(--c-gold);box-shadow:0 0 0 3px rgba(200,147,42,.1);background:#fff;}
+.topbar-search-icon{color:var(--c-ink3);font-size:13px;}
+.topbar-search input{background:none;border:none;outline:none;font-family:'Instrument Sans',sans-serif;font-size:13px;color:var(--c-ink);width:180px;}
+.topbar-search input::placeholder{color:var(--c-ink3);}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.topbar-btn{width:34px;height:34px;border-radius:8px;background:var(--c-surface2);border:1px solid var(--c-border);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .15s;color:var(--c-ink2);}
+.topbar-btn:hover{background:var(--c-border);color:var(--c-ink);}
+.topbar-notif-dot{position:relative;}
+.topbar-notif-dot::after{content:'';position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:#ef4444;border:2px solid var(--c-surface);}
+.page-body{padding:24px;flex:1;}
+
+/* ═══════════════════════════════════════════════════════════
+   PAGE TRANSITIONS
+═══════════════════════════════════════════════════════════ */
+.page{display:none;}
+.page.active{display:block;animation:fadeUp .3s ease;}
+
+/* ═══════════════════════════════════════════════════════════
+   STAT CARDS
+═══════════════════════════════════════════════════════════ */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+.stat-card{background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--r-lg);padding:20px;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s,border-color .2s;cursor:default;}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);}
+.stat-card-accent{position:absolute;top:0;right:0;width:80px;height:80px;border-radius:0 var(--r-lg) 0 80px;opacity:.08;}
+.stat-icon-wrap{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:14px;}
+.stat-value{font-family:'JetBrains Mono',monospace;font-size:30px;font-weight:600;color:var(--c-ink);line-height:1;margin-bottom:4px;animation:countUp .5s ease;}
+.stat-label{font-size:12px;color:var(--c-ink3);font-weight:500;}
+.stat-trend{margin-top:10px;font-size:11px;display:flex;align-items:center;gap:4px;}
+.trend-up{color:var(--c-green);}
+.trend-down{color:var(--c-red);}
+
+/* ═══════════════════════════════════════════════════════════
+   CARDS
+═══════════════════════════════════════════════════════════ */
+.card{background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-sm);margin-bottom:20px;}
+.card-header{padding:16px 20px;border-bottom:1px solid var(--c-border);display:flex;align-items:center;gap:12px;}
+.card-title{font-family:'Fraunces',serif;font-size:15px;font-weight:600;color:var(--c-ink);flex:1;}
+.card-subtitle{font-size:11px;color:var(--c-ink3);margin-top:1px;}
+.card-body{padding:0;}
+.card-body.padded{padding:20px;}
+
+/* ═══════════════════════════════════════════════════════════
+   TABLES (responsive)
+═══════════════════════════════════════════════════════════ */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.data-table{width:100%;border-collapse:collapse;min-width:500px;}
+.data-table thead tr{background:var(--c-surface2);}
+.data-table th{padding:10px 16px;font-size:10px;font-weight:700;color:var(--c-ink3);text-transform:uppercase;letter-spacing:1px;text-align:left;border-bottom:1px solid var(--c-border);white-space:nowrap;}
+.data-table th:first-child{padding-left:20px;}
+.data-table th:last-child{padding-right:20px;}
+.data-table td{padding:12px 16px;font-size:13px;border-bottom:1px solid var(--c-border);color:var(--c-ink2);vertical-align:middle;}
+.data-table td:first-child{padding-left:20px;}
+.data-table td:last-child{padding-right:20px;}
+.data-table tbody tr{transition:background .1s;}
+.data-table tbody tr:hover td{background:var(--c-gold-bg);}
+.data-table tbody tr:last-child td{border-bottom:none;}
+.td-primary{color:var(--c-ink)!important;font-weight:600;}
+.td-mono{font-family:'JetBrains Mono',monospace;font-size:12px;}
+.td-muted{color:var(--c-ink3)!important;font-size:12px;}
+
+/* ═══════════════════════════════════════════════════════════
+   BADGES & TAGS
+═══════════════════════════════════════════════════════════ */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap;}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.badge-green{background:var(--c-green-bg);color:var(--c-green);}
+.badge-green::before{background:var(--c-green);}
+.badge-red{background:var(--c-red-bg);color:var(--c-red);}
+.badge-red::before{background:var(--c-red);}
+.badge-gold{background:var(--c-gold-light);color:#92400e;}
+.badge-gold::before{background:#f59e0b;}
+.badge-blue{background:var(--c-blue-bg);color:var(--c-blue);}
+.badge-blue::before{background:var(--c-blue);}
+.badge-teal{background:var(--c-teal-bg);color:var(--c-teal);}
+.badge-teal::before{background:var(--c-teal);}
+.badge-orange{background:var(--c-orange-bg);color:var(--c-orange);}
+.badge-orange::before{background:var(--c-orange);}
+.badge-gray{background:var(--c-surface2);color:var(--c-ink3);}
+.badge-gray::before{background:var(--c-ink3);}
+.tag{display:inline-block;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:600;}
+.tag-gold{background:var(--c-gold-light);color:#92400e;}
+.tag-blue{background:var(--c-blue-bg);color:var(--c-blue);}
+.tag-teal{background:var(--c-teal-bg);color:var(--c-teal);}
+
+/* ═══════════════════════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════════════════════ */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--r);font-family:'Instrument Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .15s;white-space:nowrap;}
+.btn:active{transform:scale(.98);}
+.btn-primary{background:var(--c-ink);color:#fff;}
+.btn-primary:hover{background:#2c2720;box-shadow:0 4px 12px rgba(0,0,0,.2);}
+.btn-gold{background:var(--c-gold);color:var(--c-ink);}
+.btn-gold:hover{background:#d4a132;box-shadow:0 4px 12px rgba(200,147,42,.3);}
+.btn-ghost{background:transparent;color:var(--c-ink2);border:1px solid var(--c-border);}
+.btn-ghost:hover{background:var(--c-surface2);color:var(--c-ink);}
+.btn-danger{background:var(--c-red-bg);color:var(--c-red);border:none;}
+.btn-danger:hover{background:#fecaca;}
+.btn-success{background:var(--c-green-bg);color:var(--c-green);border:none;}
+.btn-success:hover{background:#bbf7d0;}
+.btn-sm{padding:5px 10px;font-size:11px;border-radius:7px;}
+.btn-icon{width:32px;height:32px;padding:0;justify-content:center;border-radius:8px;}
+
+/* ═══════════════════════════════════════════════════════════
+   FILTER ROW
+═══════════════════════════════════════════════════════════ */
+.filter-row{display:flex;gap:10px;margin-bottom:16px;align-items:center;flex-wrap:wrap;}
+.filter-input{background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--r);padding:8px 14px;font-family:'Instrument Sans',sans-serif;font-size:13px;color:var(--c-ink);outline:none;transition:border-color .2s,box-shadow .2s;}
+.filter-input:focus{border-color:var(--c-gold);box-shadow:0 0 0 3px rgba(200,147,42,.1);}
+.filter-input::placeholder{color:var(--c-ink3);}
+.filter-spacer{flex:1;}
+
+/* ═══════════════════════════════════════════════════════════
+   GRADE DISPLAY
+═══════════════════════════════════════════════════════════ */
+.grade-pill{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:24px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;padding:0 6px;}
+.grade-a{background:#dcfce7;color:#15803d;}
+.grade-b{background:#dbeafe;color:#1d4ed8;}
+.grade-c{background:#fef3c7;color:#92400e;}
+.grade-d{background:#fee2e2;color:#b91c1c;}
+.grade-avg{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:600;}
+
+/* ═══════════════════════════════════════════════════════════
+   PROGRESS
+═══════════════════════════════════════════════════════════ */
+.progress{background:var(--c-border);border-radius:100px;overflow:hidden;}
+.progress-bar{height:100%;border-radius:100px;transition:width .6s ease;}
+.progress-sm{height:5px;}
+.progress-md{height:8px;}
+
+/* ═══════════════════════════════════════════════════════════
+   AVATAR
+═══════════════════════════════════════════════════════════ */
+.avatar-sm{width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-family:'Fraunces',serif;flex-shrink:0;overflow:hidden;}
+.avatar-sm img{width:100%;height:100%;object-fit:cover;border-radius:8px;}
+
+/* ═══════════════════════════════════════════════════════════
+   GRIDS
+═══════════════════════════════════════════════════════════ */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;}
+.g2-1{display:grid;grid-template-columns:2fr 1fr;gap:20px;}
+.g1-2{display:grid;grid-template-columns:1fr 2fr;gap:20px;}
+
+/* ═══════════════════════════════════════════════════════════
+   EMPTY STATE
+═══════════════════════════════════════════════════════════ */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;text-align:center;}
+.empty-icon{font-size:48px;margin-bottom:16px;opacity:.4;}
+.empty-title{font-size:14px;font-weight:600;color:var(--c-ink2);margin-bottom:6px;}
+.empty-desc{font-size:12px;color:var(--c-ink3);}
+
+/* ═══════════════════════════════════════════════════════════
+   MODAL
+═══════════════════════════════════════════════════════════ */
+.overlay{position:fixed;inset:0;background:rgba(28,25,23,.7);backdrop-filter:blur(8px);z-index:1000;display:none;align-items:center;justify-content:center;padding:16px;}
+.overlay.show{display:flex;}
+.modal-box{background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--r-xl);padding:0;width:520px;max-width:100%;max-height:90vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow-xl);animation:scaleIn .25s ease;}
+.modal-head{padding:20px 24px 18px;border-bottom:1px solid var(--c-border);display:flex;align-items:flex-start;gap:12px;}
+.modal-head-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.modal-head-title{font-family:'Fraunces',serif;font-size:18px;font-weight:600;color:var(--c-ink);}
+.modal-head-sub{font-size:12px;color:var(--c-ink3);margin-top:2px;}
+.modal-body{padding:20px 24px;overflow-y:auto;flex:1;}
+.modal-foot{padding:14px 24px;border-top:1px solid var(--c-border);display:flex;gap:10px;justify-content:flex-end;background:var(--c-surface2);}
+.modal-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.modal-form-grid .full{grid-column:1/-1;}
+.mf{margin-bottom:0;}
+.mf label{display:block;font-size:11px;font-weight:600;color:var(--c-ink3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:7px;}
+.mf input,.mf select,.mf textarea{width:100%;background:var(--c-surface2);border:1px solid var(--c-border);border-radius:var(--r);padding:10px 14px;font-family:'Instrument Sans',sans-serif;font-size:13px;color:var(--c-ink);outline:none;transition:all .2s;}
+.mf input:focus,.mf select:focus,.mf textarea:focus{border-color:var(--c-gold);box-shadow:0 0 0 3px rgba(200,147,42,.1);background:#fff;}
+.mf input::placeholder{color:var(--c-ink3);}
+.mf textarea{resize:vertical;min-height:70px;}
+
+/* ═══════════════════════════════════════════════════════════
+   CONFIRM
+═══════════════════════════════════════════════════════════ */
+.confirm-box{background:var(--c-surface);border-radius:var(--r-xl);padding:28px;width:380px;max-width:100%;box-shadow:var(--shadow-xl);animation:scaleIn .2s ease;text-align:center;}
+.confirm-icon{font-size:40px;margin-bottom:14px;}
+.confirm-title{font-family:'Fraunces',serif;font-size:18px;font-weight:600;margin-bottom:8px;}
+.confirm-desc{font-size:13px;color:var(--c-ink2);line-height:1.6;margin-bottom:24px;}
+.confirm-actions{display:flex;gap:10px;justify-content:center;}
+
+/* ═══════════════════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════════════════ */
+#toast-stack{position:fixed;bottom:24px;right:24px;display:flex;flex-direction:column;gap:8px;z-index:2000;}
+.toast{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:var(--r);font-size:13px;font-weight:500;box-shadow:var(--shadow-lg);animation:fadeUp .3s ease;min-width:260px;max-width:340px;border-left:3px solid;}
+.toast-success{background:#fff;color:var(--c-ink);border-color:var(--c-green);}
+.toast-error{background:#fff;color:var(--c-ink);border-color:var(--c-red);}
+.toast-info{background:#fff;color:var(--c-ink);border-color:var(--c-gold);}
+.toast-icon{font-size:16px;flex-shrink:0;}
+.toast-msg{flex:1;}
+.toast-close{cursor:pointer;color:var(--c-ink3);font-size:16px;}
+
+/* ═══════════════════════════════════════════════════════════
+   HORARIO (SCHEDULE)
+═══════════════════════════════════════════════════════════ */
+.schedule-grid{display:grid;grid-template-columns:60px repeat(5,1fr);gap:0;border:1px solid var(--c-border);border-radius:var(--r-lg);overflow:hidden;}
+.sch-head{background:var(--c-surface2);padding:10px 6px;text-align:center;font-size:11px;font-weight:700;color:var(--c-ink3);text-transform:uppercase;letter-spacing:.8px;border-bottom:1px solid var(--c-border);}
+.sch-time{background:var(--c-surface2);padding:8px 6px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--c-ink3);border-bottom:1px solid var(--c-border);display:flex;align-items:center;justify-content:center;}
+.sch-cell{padding:6px;border-bottom:1px solid var(--c-border);border-left:1px solid var(--c-border);min-height:52px;background:var(--c-surface);}
+.sch-cell:hover{background:var(--c-gold-bg);}
+.sch-lesson{background:var(--c-teal-bg);border:1px solid var(--c-teal-bg);border-left:3px solid var(--c-teal);border-radius:6px;padding:5px 7px;font-size:11px;font-weight:600;color:var(--c-teal);cursor:pointer;transition:all .15s;height:100%;display:flex;flex-direction:column;justify-content:center;}
+.sch-lesson:hover{box-shadow:var(--shadow-sm);transform:scale(1.02);}
+.sch-lesson-disc{font-size:11px;font-weight:700;}
+.sch-lesson-room{font-size:9px;color:var(--c-teal);opacity:.7;margin-top:1px;}
+.sch-lesson.math{background:var(--c-blue-bg);border-color:var(--c-blue-bg);border-left-color:var(--c-blue);color:var(--c-blue);}
+.sch-lesson.math .sch-lesson-room{color:var(--c-blue);}
+.sch-lesson.port{background:var(--c-gold-light);border-color:var(--c-gold-light);border-left-color:var(--c-gold);color:#92400e;}
+.sch-lesson.port .sch-lesson-room{color:#92400e;}
+.sch-lesson.sci{background:var(--c-green-bg);border-color:var(--c-green-bg);border-left-color:var(--c-green);color:var(--c-green);}
+.sch-lesson.sci .sch-lesson-room{color:var(--c-green);}
+.sch-lesson.hist{background:var(--c-orange-bg);border-color:var(--c-orange-bg);border-left-color:var(--c-orange);color:var(--c-orange);}
+.sch-lesson.hist .sch-lesson-room{color:var(--c-orange);}
+
+/* ═══════════════════════════════════════════════════════════
+   ADMIN / PROF DASHBOARDS
+═══════════════════════════════════════════════════════════ */
+.dash-hero{background:var(--c-ink);border-radius:var(--r-xl);padding:28px 32px;margin-bottom:24px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:20px;}
+.dash-hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 50% 80% at 90% 50%, rgba(200,147,42,.15) 0%, transparent 60%),radial-gradient(ellipse 30% 40% at 10% 20%, rgba(200,147,42,.08) 0%, transparent 50%);}
+.dash-hero-content{position:relative;}
+.dash-hero-greeting{font-size:12px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;}
+.dash-hero-name{font-family:'Fraunces',serif;font-size:30px;font-weight:900;color:#fff;line-height:1;}
+.dash-hero-sub{font-size:13px;color:rgba(255,255,255,.4);margin-top:6px;}
+.dash-hero-right{position:relative;text-align:right;flex-shrink:0;}
+.dash-hero-date{font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,255,255,.25);margin-bottom:8px;}
+.dash-hero-year{font-family:'Fraunces',serif;font-size:64px;font-weight:900;color:rgba(255,255,255,.06);line-height:1;}
+.mini-chart{display:flex;align-items:flex-end;gap:5px;height:60px;}
+.mc-bar{flex:1;border-radius:3px 3px 0 0;transition:opacity .2s;cursor:pointer;position:relative;min-height:4px;}
+.mc-bar:hover{opacity:.8;}
+.mc-bar-tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--c-ink);color:#fff;font-size:10px;padding:3px 6px;border-radius:4px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s;}
+.mc-bar:hover .mc-bar-tip{opacity:1;}
+.mc-labels{display:flex;gap:5px;margin-top:4px;}
+.mc-label{flex:1;text-align:center;font-size:9px;color:var(--c-ink3);}
+.activity-item{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--c-border);}
+.activity-item:last-child{border-bottom:none;}
+.activity-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+.activity-text{font-size:13px;color:var(--c-ink2);line-height:1.5;flex:1;}
+.activity-time{font-size:11px;color:var(--c-ink3);margin-top:2px;flex-shrink:0;}
+.prof-hero{background:linear-gradient(135deg, #0f766e 0%, #134e4a 100%);border-radius:var(--r-xl);padding:28px 32px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden;gap:20px;}
+.prof-hero::after{content:'';position:absolute;right:-40px;top:-40px;width:220px;height:220px;border-radius:50%;border:40px solid rgba(255,255,255,.05);}
+.prof-hero-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border-radius:20px;padding:4px 12px;font-size:11px;font-weight:600;color:rgba(255,255,255,.8);margin-bottom:12px;}
+.prof-hero-name{font-family:'Fraunces',serif;font-size:28px;font-weight:600;color:#fff;margin-bottom:4px;}
+.prof-hero-disc{font-size:13px;color:rgba(255,255,255,.5);}
+.prof-kpis{display:flex;gap:12px;position:relative;z-index:1;flex-wrap:wrap;}
+.prof-kpi{background:rgba(255,255,255,.1);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:14px 18px;text-align:center;min-width:80px;}
+.prof-kpi-val{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:600;color:#fff;line-height:1;}
+.prof-kpi-lbl{font-size:10px;color:rgba(255,255,255,.5);margin-top:4px;text-transform:uppercase;letter-spacing:.5px;}
+.aluno-hero{background:linear-gradient(150deg, #312e81 0%, #1e1b4b 60%, #0f0e23 100%);border-radius:var(--r-xl);padding:32px;margin-bottom:24px;position:relative;overflow:hidden;}
+.aluno-orb1{position:absolute;top:-80px;right:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle, rgba(99,102,241,.25) 0%, transparent 70%);pointer-events:none;}
+.aluno-orb2{position:absolute;bottom:-60px;left:120px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle, rgba(139,92,246,.15) 0%, transparent 70%);pointer-events:none;}
+.aluno-hero-inner{position:relative;}
+.aluno-hi{font-size:12px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;}
+.aluno-name{font-family:'Fraunces',serif;font-size:36px;font-weight:900;color:#fff;line-height:1;margin-bottom:6px;}
+.aluno-meta{display:flex;align-items:center;gap:10px;margin-bottom:28px;flex-wrap:wrap;}
+.aluno-turma-badge{background:rgba(99,102,241,.25);border:1px solid rgba(99,102,241,.4);border-radius:6px;padding:3px 10px;font-size:12px;font-weight:600;color:#a5b4fc;}
+.aluno-sep{color:rgba(255,255,255,.15);}
+.aluno-year{font-size:12px;color:rgba(255,255,255,.3);}
+.aluno-stats-row{display:flex;gap:14px;flex-wrap:wrap;}
+.aluno-stat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px 20px;min-width:100px;transition:border-color .2s;}
+.aluno-stat:hover{border-color:rgba(99,102,241,.3);}
+.aluno-stat-val{font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:600;color:#a5b4fc;line-height:1;}
+.aluno-stat-lbl{font-size:10px;color:rgba(255,255,255,.3);margin-top:5px;text-transform:uppercase;letter-spacing:.8px;}
+
+/* ═══════════════════════════════════════════════════════════
+   GRADE SUBJECT CARD
+═══════════════════════════════════════════════════════════ */
+.grade-subject-card{background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--r-lg);padding:18px 20px;margin-bottom:12px;transition:border-color .2s,box-shadow .2s;}
+.grade-subject-card:hover{border-color:var(--c-gold);box-shadow:var(--shadow-sm);}
+.gsc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.gsc-name{font-size:14px;font-weight:600;color:var(--c-ink);}
+.gsc-avg{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:600;}
+.gsc-trims{display:flex;gap:8px;margin-bottom:10px;}
+.gsc-trim{flex:1;background:var(--c-surface2);border-radius:7px;padding:8px;text-align:center;}
+.gsc-trim-label{font-size:9px;color:var(--c-ink3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;}
+.gsc-trim-val{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:600;color:var(--c-ink);}
+
+/* ═══════════════════════════════════════════════════════════
+   PROFILE
+═══════════════════════════════════════════════════════════ */
+.profile-header{background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--r-xl);padding:28px 32px;margin-bottom:20px;display:flex;align-items:center;gap:24px;flex-wrap:wrap;}
+.profile-avatar-wrap{position:relative;flex-shrink:0;}
+.profile-avatar{width:80px;height:80px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:32px;font-weight:900;overflow:hidden;}
+.profile-avatar img{width:100%;height:100%;object-fit:cover;border-radius:20px;}
+.profile-avatar-change{position:absolute;bottom:-6px;right:-6px;width:26px;height:26px;border-radius:50%;background:var(--c-gold);border:2px solid var(--c-surface);display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;transition:transform .2s;}
+.profile-avatar-change:hover{transform:scale(1.1);}
+.profile-name{font-family:'Fraunces',serif;font-size:26px;font-weight:700;color:var(--c-ink);}
+.profile-role{font-size:13px;color:var(--c-ink3);margin-top:4px;}
+.profile-badges{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+.info-row{display:flex;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--c-border);}
+.info-row:last-child{border-bottom:none;}
+.info-label{font-size:12px;color:var(--c-ink3);width:140px;flex-shrink:0;}
+.info-value{font-size:13px;color:var(--c-ink);font-weight:500;}
+
+/* ═══════════════════════════════════════════════════════════
+   RESPONSIVE — TABLET & MOBILE
+═══════════════════════════════════════════════════════════ */
+@media(max-width:1200px){
+  .stats-row{grid-template-columns:repeat(2,1fr);}
+}
+@media(max-width:900px){
+  #login-screen{flex-direction:column;}
+  .login-left{padding:40px 28px;border-right:none;border-bottom:1px solid rgba(255,255,255,.06);}
+  .login-headline{font-size:36px;}
+  .login-features{display:none;}
+  .login-right{width:100%;padding:32px 24px;}
+  .g2,.g3,.g2-1,.g1-2{grid-template-columns:1fr;}
+}
+@media(max-width:768px){
+  :root{--sidebar-w:280px;}
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);animation:slideInLeft .3s ease;}
+  .sidebar-close-btn{display:flex;}
+  .main{margin-left:0;}
+  .topbar-hamburger{display:flex;}
+  .topbar-search{display:none;}
+  .topbar{padding:0 14px;}
+  .topbar-title{font-size:15px;}
+  .page-body{padding:14px;}
+  .stats-row{grid-template-columns:1fr 1fr;}
+  .dash-hero{flex-direction:column;gap:16px;padding:22px 20px;}
+  .dash-hero-right{display:none;}
+  .dash-hero-name{font-size:24px;}
+  .prof-hero{flex-direction:column;gap:16px;padding:22px 20px;}
+  .prof-hero-name{font-size:22px;}
+  .prof-kpis{justify-content:flex-start;}
+  .aluno-hero{padding:22px 20px;}
+  .aluno-name{font-size:26px;}
+  .aluno-stats-row{gap:10px;}
+  .aluno-stat{min-width:80px;padding:10px 14px;}
+  .aluno-stat-val{font-size:22px;}
+  .profile-header{padding:20px;}
+  .profile-avatar{width:64px;height:64px;font-size:26px;}
+  .card-header{padding:14px 16px;flex-wrap:wrap;gap:8px;}
+  .modal-form-grid{grid-template-columns:1fr;}
+  .modal-form-grid .full{grid-column:1;}
+  .modal-box{max-height:95vh;}
+  .modal-head{padding:16px 18px 14px;}
+  .modal-body{padding:16px 18px;}
+  .modal-foot{padding:12px 18px;}
+  .filter-row{gap:8px;}
+  .filter-input{font-size:12px;padding:7px 10px;}
+  .schedule-grid{grid-template-columns:48px repeat(5,1fr);}
+  .sch-lesson-disc{font-size:9px;}
+  #toast-stack{bottom:14px;right:14px;left:14px;}
+  .toast{min-width:unset;max-width:100%;}
+}
+@media(max-width:480px){
+  .stats-row{grid-template-columns:1fr;}
+  .login-right{padding:24px 16px;}
+  .login-card-title{font-size:26px;}
+  .role-btn{font-size:11px;}
+  .btn-gold,.btn-primary{padding:8px 12px;font-size:12px;}
+  .data-table{min-width:400px;}
+  .topbar-actions .topbar-btn:not(:first-child){display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ TOAST ═══════════════════ -->
+<div id="toast-stack"></div>
+
+<!-- ═══════════════════ SIDEBAR OVERLAY ═══════════════════ -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<!-- ═══════════════════ OVERLAYS ═══════════════════ -->
+
+<!-- ALUNO -->
+<div class="overlay" id="ov-aluno">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-head-icon" style="background:var(--c-gold-light);">🎒</div>
+      <div class="modal-head-text">
+        <div class="modal-head-title" id="ov-aluno-title">Novo Aluno</div>
+        <div class="modal-head-sub">Preencha todos os campos obrigatórios</div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-form-grid">
+        <div class="mf full"><label>Nome Completo *</label><input id="al-nome" placeholder="Ex: Ana Beatriz Machava"></div>
+        <div class="mf"><label>Data de Nascimento</label><input id="al-nasc" type="date"></div>
+        <div class="mf"><label>Nº do Bilhete</label><input id="al-bi" placeholder="00000000A"></div>
+        <div class="mf"><label>Turma *</label>
+          <select id="al-turma">
+            <option>8ª A</option><option>8ª B</option><option>9ª A</option><option>9ª B</option>
+            <option>10ª A</option><option>10ª B</option><option>11ª A</option><option>11ª B</option>
+            <option>12ª A</option><option>12ª B</option>
+          </select>
+        </div>
+        <div class="mf"><label>Telefone</label><input id="al-tel" placeholder="+258 84 000 0000"></div>
+        <div class="mf"><label>Email</label><input id="al-email" type="email" placeholder="aluno@email.com"></div>
+        <div class="mf"><label>Encarregado</label><input id="al-enc" placeholder="Nome do encarregado"></div>
+        <div class="mf"><label>Tel. Encarregado</label><input id="al-enc-tel" placeholder="+258 82 000 0000"></div>
+        <div class="mf"><label>Estado</label>
+          <select id="al-estado">
+            <option value="Activo">Activo</option><option value="Inactivo">Inactivo</option>
+            <option value="Transferido">Transferido</option><option value="Suspenso">Suspenso</option>
+          </select>
+        </div>
+        <div class="mf"><label>Nº Matrícula</label><input id="al-mat" placeholder="Auto-gerado" readonly style="color:var(--c-ink3)"></div>
+        <div class="mf full"><label>Morada</label><input id="al-morada" placeholder="Bairro, cidade"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeOv('ov-aluno')">Cancelar</button>
+      <button class="btn btn-gold" onclick="saveAluno()">💾 Guardar Aluno</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROFESSOR -->
+<div class="overlay" id="ov-prof">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-head-icon" style="background:var(--c-teal-bg);">👩‍🏫</div>
+      <div class="modal-head-text">
+        <div class="modal-head-title" id="ov-prof-title">Novo Professor</div>
+        <div class="modal-head-sub">Registo no corpo docente</div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-form-grid">
+        <div class="mf full"><label>Nome Completo *</label><input id="pf-nome" placeholder="Ex: Dr. Carlos Tembe"></div>
+        <div class="mf"><label>Disciplina *</label>
+          <select id="pf-disc">
+            <option>Matemática</option><option>Português</option><option>Física</option><option>Química</option>
+            <option>Biologia</option><option>História</option><option>Geografia</option><option>Inglês</option>
+            <option>Filosofia</option><option>Educação Física</option><option>Informática</option>
+          </select>
+        </div>
+        <div class="mf"><label>Grau Académico</label>
+          <select id="pf-grau">
+            <option>Licenciatura</option><option>Mestrado</option><option>Doutoramento</option><option>Bacharelato</option>
+          </select>
+        </div>
+        <div class="mf"><label>Email *</label><input id="pf-email" type="email" placeholder="prof@escola.mz"></div>
+        <div class="mf"><label>Telefone</label><input id="pf-tel" placeholder="+258 82 000 0000"></div>
+        <div class="mf full"><label>Turmas Atribuídas</label><input id="pf-turmas" placeholder="Ex: 10ª A, 11ª B, 12ª A"></div>
+        <div class="mf"><label>Data de Admissão</label><input id="pf-admissao" type="date"></div>
+        <div class="mf"><label>Estado</label>
+          <select id="pf-estado"><option>Activo</option><option>Licença</option><option>Inactivo</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeOv('ov-prof')">Cancelar</button>
+      <button class="btn btn-gold" onclick="saveProf()">💾 Guardar Professor</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTA -->
+<div class="overlay" id="ov-nota">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-head-icon" style="background:var(--c-blue-bg);">📊</div>
+      <div class="modal-head-text">
+        <div class="modal-head-title" id="ov-nota-title">Lançar Avaliação</div>
+        <div class="modal-head-sub">Notas por trimestre (escala 0–20)</div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-form-grid">
+        <div class="mf full"><label>Aluno *</label><select id="nt-aluno"></select></div>
+        <div class="mf full"><label>Disciplina *</label>
+          <select id="nt-disc">
+            <option>Matemática</option><option>Português</option><option>Física</option><option>Química</option>
+            <option>Biologia</option><option>História</option><option>Geografia</option><option>Inglês</option>
+            <option>Filosofia</option><option>Educação Física</option><option>Informática</option>
+          </select>
+        </div>
+        <div class="mf"><label>Ano Lectivo</label>
+          <select id="nt-ano"><option>2024</option><option selected>2025</option><option>2026</option></select>
+        </div>
+        <div class="mf"><label>Período</label>
+          <select id="nt-periodo"><option>Anual</option><option>Semestral</option></select>
+        </div>
+        <div class="mf"><label>1º Trimestre *</label><input id="nt-t1" type="number" min="0" max="20" step="0.5" placeholder="0.0 – 20.0"></div>
+        <div class="mf"><label>2º Trimestre *</label><input id="nt-t2" type="number" min="0" max="20" step="0.5" placeholder="0.0 – 20.0"></div>
+        <div class="mf full"><label>3º Trimestre</label><input id="nt-t3" type="number" min="0" max="20" step="0.5" placeholder="Opcional"></div>
+        <div class="mf full"><label>Observações</label><textarea id="nt-obs" placeholder="Notas adicionais sobre o desempenho..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeOv('ov-nota')">Cancelar</button>
+      <button class="btn btn-gold" onclick="saveNota()">💾 Guardar Nota</button>
+    </div>
+  </div>
+</div>
+
+<!-- HORÁRIO -->
+<div class="overlay" id="ov-horario">
+  <div class="modal-box" style="width:720px;">
+    <div class="modal-head">
+      <div class="modal-head-icon" style="background:var(--c-teal-bg);">📅</div>
+      <div class="modal-head-text">
+        <div class="modal-head-title" id="ov-horario-title">Editar Horário</div>
+        <div class="modal-head-sub">Gerir aulas por turma</div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-form-grid">
+        <div class="mf"><label>Turma</label><select id="hor-turma">
+          <option>8ª A</option><option>8ª B</option><option>9ª A</option><option>9ª B</option>
+          <option>10ª A</option><option>10ª B</option><option>11ª A</option><option>11ª B</option>
+          <option>12ª A</option><option>12ª B</option>
+        </select></div>
+        <div class="mf"><label>Dia</label><select id="hor-dia">
+          <option value="0">Segunda-feira</option><option value="1">Terça-feira</option>
+          <option value="2">Quarta-feira</option><option value="3">Quinta-feira</option>
+          <option value="4">Sexta-feira</option>
+        </select></div>
+        <div class="mf"><label>Período</label><select id="hor-periodo">
+          <option value="0">07:30 – 08:15</option><option value="1">08:15 – 09:00</option>
+          <option value="2">09:00 – 09:45</option><option value="3">10:15 – 11:00</option>
+          <option value="4">11:00 – 11:45</option><option value="5">11:45 – 12:30</option>
+          <option value="6">14:00 – 14:45</option><option value="7">14:45 – 15:30</option>
+        </select></div>
+        <div class="mf"><label>Disciplina</label><select id="hor-disc">
+          <option>Matemática</option><option>Português</option><option>Física</option><option>Química</option>
+          <option>Biologia</option><option>História</option><option>Geografia</option><option>Inglês</option>
+          <option>Filosofia</option><option>Educação Física</option><option>Informática</option>
+        </select></div>
+        <div class="mf"><label>Professor</label><select id="hor-prof"></select></div>
+        <div class="mf"><label>Sala</label><input id="hor-sala" placeholder="Ex: Sala 12A"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeOv('ov-horario')">Cancelar</button>
+      <button class="btn btn-gold" onclick="saveHorario()">💾 Adicionar Aula</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div class="overlay" id="ov-confirm">
+  <div class="confirm-box">
+    <div class="confirm-icon" id="conf-icon">⚠️</div>
+    <div class="confirm-title" id="conf-title">Confirmar acção</div>
+    <div class="confirm-desc" id="conf-desc">Tem a certeza?</div>
+    <div class="confirm-actions">
+      <button class="btn btn-ghost" onclick="closeOv('ov-confirm')">Cancelar</button>
+      <button class="btn btn-danger" id="conf-btn">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ LOGIN ═══════════════════ -->
+<div id="login-screen">
+  <div class="login-deco"></div>
+  <div class="login-lines"></div>
+  <div class="login-left">
+    <div class="login-brand">
+      <div class="login-brand-icon">🏛️</div>
+      <div class="login-brand-name">Academia<em>Pro</em></div>
+    </div>
+    <div class="login-headline">Gestão escolar<br><em>de excelência.</em></div>
+    <div class="login-desc">Sistema completo para administradores, professores e alunos. Controlo total sobre resultados académicos, corpo docente, horários e matrículas.</div>
+    <div class="login-features">
+      <div class="login-feature"><div class="login-feature-dot"></div>Painel personalizado por perfil de utilizador</div>
+      <div class="login-feature"><div class="login-feature-dot"></div>Gestão de alunos, professores e notas em tempo real</div>
+      <div class="login-feature"><div class="login-feature-dot"></div>Horários completos por turma e gestão de salas</div>
+      <div class="login-feature"><div class="login-feature-dot"></div>Base de dados local — funciona sem internet</div>
+    </div>
+  </div>
+  <div class="login-right">
+    <div class="login-card">
+      <div class="login-card-title">Entrar no sistema</div>
+      <div class="login-card-sub">Seleccione o seu perfil e insira as credenciais</div>
+      <div class="role-selector" id="roleSel">
+        <button class="role-btn active" data-role="admin" onclick="setRole(this,'admin')"><span class="rb-icon">🏛️</span>Admin</button>
+        <button class="role-btn" data-role="professor" onclick="setRole(this,'professor')"><span class="rb-icon">📚</span>Professor</button>
+        <button class="role-btn" data-role="aluno" onclick="setRole(this,'aluno')"><span class="rb-icon">🎓</span>Aluno</button>
+      </div>
+      <div class="form-field">
+        <label class="form-label">Utilizador</label>
+        <input class="form-input" id="l-user" type="text" placeholder="nome de utilizador" autocomplete="off">
+      </div>
+      <div class="form-field">
+        <label class="form-label">Senha</label>
+        <input class="form-input" id="l-pass" type="password" placeholder="••••••••">
+      </div>
+      <div class="login-err" id="l-err">❌ Credenciais incorrectas. Verifique e tente novamente.</div>
+      <button class="btn-login" onclick="doLogin()">Entrar no sistema →</button>
+      <div class="login-demo">
+        <div class="login-demo-title">Acesso de demonstração</div>
+        <div class="login-demo-row">
+          <span class="login-demo-pill" onclick="fillDemo('admin','admin','admin')">admin / admin</span>
+          <span class="login-demo-pill" onclick="fillDemo('professor','prof','prof')">prof / prof</span>
+          <span class="login-demo-pill" onclick="fillDemo('aluno','aluno','aluno')">aluno / aluno</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ APP ═══════════════════ -->
+<div id="app">
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo-icon">🏛️</div>
+      <div class="sidebar-logo-text">Academia<em>Pro</em></div>
+      <button class="sidebar-close-btn" onclick="closeSidebar()">✕</button>
+    </div>
+    <div class="sidebar-user-section">
+      <div class="sidebar-user-card">
+        <div class="user-avatar" id="sb-avatar">A</div>
+        <div class="user-details">
+          <div class="user-name" id="sb-name">Administrador</div>
+          <div class="user-role" id="sb-role">Administrador do sistema</div>
+        </div>
+        <div class="user-status"></div>
+      </div>
+    </div>
+    <div class="sidebar-nav" id="sidebar-nav"></div>
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-btns">
+        <button class="footer-btn" onclick="goPage('perfil');closeSidebar()">👤 Perfil</button>
+        <button class="footer-btn logout" onclick="doLogout()">⏻ Sair</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="main">
+    <div class="topbar">
+      <button class="topbar-hamburger" id="hamburger" onclick="openSidebar()">☰</button>
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-search">
+        <span class="topbar-search-icon">🔍</span>
+        <input type="text" id="global-search" placeholder="Pesquisar…" oninput="globalSearch(this.value)">
+      </div>
+      <div class="topbar-actions">
+        <div class="topbar-btn topbar-notif-dot" title="Notificações">🔔</div>
+        <div class="topbar-btn" title="Ajuda">❓</div>
+      </div>
+    </div>
+    <div class="page-body" id="page-body"></div>
+  </div>
+</div>
+
+<!-- FILE INPUT HIDDEN (for photo upload) -->
+<input type="file" id="photo-input" accept="image/*" style="display:none" onchange="handlePhotoUpload(event)">
+
+<script>
+'use strict';
+
+// ─────────────────────────────────────────────────────────
+// DATABASE
+// ─────────────────────────────────────────────────────────
+const DB = {
+  users: [
+    {id:'u1', username:'admin',  password:'admin',  role:'admin',     nome:'Dr. António Macuacua',    email:'admin@academiapro.mz',   tel:'+258 21 000 001', photo:null},
+    {id:'u2', username:'prof',   password:'prof',   role:'professor', nome:'Prof.ª Ana Cumbe',        email:'ana.cumbe@academiapro.mz', tel:'+258 82 100 0001', photo:null},
+    {id:'u3', username:'aluno',  password:'aluno',  role:'aluno',     nome:'João Carlos Mabjaia',     email:'joao.m@academiapro.mz',  tel:'+258 84 200 0001', photo:null},
+    {id:'u4', username:'admin2', password:'admin2', role:'admin',     nome:'Dra. Fátima Manhiça',    email:'fatima@academiapro.mz',  tel:'+258 21 000 002', photo:null},
+    {id:'u5', username:'prof2',  password:'prof2',  role:'professor', nome:'Prof. Bruno Langa',       email:'bruno.l@academiapro.mz', tel:'+258 82 100 0002', photo:null},
+  ],
+  alunos: [
+    {id:'a1', nome:'João Carlos Mabjaia',     nasc:'2007-03-12', bi:'123456789A', turma:'12ª A', tel:'+258 84 200 0001', email:'joao.m@mail.com',    enc:'Maria Mabjaia',      enc_tel:'+258 82 111 0001', estado:'Activo',      morada:'Maputo, Bairro Central', mat:'2025001', user_id:'u3'},
+    {id:'a2', nome:'Ana Beatriz Sitoe',       nasc:'2007-06-22', bi:'234567890B', turma:'12ª A', tel:'+258 84 200 0002', email:'ana.s@mail.com',     enc:'José Sitoe',         enc_tel:'+258 82 111 0002', estado:'Activo',      morada:'Matola, Bairro Jardim',  mat:'2025002', user_id:null},
+    {id:'a3', nome:'Carlos Eduardo Nhantumbo',nasc:'2008-04-05', bi:'345678901C', turma:'11ª B', tel:'+258 84 200 0003', email:'carlos.n@mail.com',  enc:'Helena Nhantumbo',   enc_tel:'+258 82 111 0003', estado:'Activo',      morada:'Maputo, Polana',         mat:'2025003', user_id:null},
+    {id:'a4', nome:'Fátima Conceição Machava',nasc:'2008-09-18', bi:'456789012D', turma:'11ª A', tel:'+258 84 200 0004', email:'fatima.m@mail.com',  enc:'António Machava',    enc_tel:'+258 82 111 0004', estado:'Activo',      morada:'Maputo, Sommerschield',  mat:'2025004', user_id:null},
+    {id:'a5', nome:'Pedro Miguel Bila',       nasc:'2009-01-14', bi:'567890123E', turma:'10ª B', tel:'+258 84 200 0005', email:'pedro.b@mail.com',   enc:'Rosa Bila',          enc_tel:'+258 82 111 0005', estado:'Activo',      morada:'Matola, Costa do Sol',   mat:'2025005', user_id:null},
+    {id:'a6', nome:'Sofia Amélia Guambe',     nasc:'2009-11-30', bi:'678901234F', turma:'10ª A', tel:'+258 84 200 0006', email:'sofia.g@mail.com',   enc:'Amélia Guambe',      enc_tel:'+258 82 111 0006', estado:'Activo',      morada:'Maputo, Alto Maé',       mat:'2025006', user_id:null},
+    {id:'a7', nome:'Marcos António Sitoe',    nasc:'2008-07-20', bi:'789012345G', turma:'11ª B', tel:'+258 84 200 0007', email:'marcos.s@mail.com',  enc:'António Sitoe',      enc_tel:'+258 82 111 0007', estado:'Inactivo',    morada:'Maputo, Malhangalene',   mat:'2025007', user_id:null},
+    {id:'a8', nome:'Beatriz Lurdes Cossa',    nasc:'2007-12-08', bi:'890123456H', turma:'12ª B', tel:'+258 84 200 0008', email:'beatriz.c@mail.com', enc:'Lurdes Cossa',       enc_tel:'+258 82 111 0008', estado:'Activo',      morada:'Maputo, Xipamanine',     mat:'2025008', user_id:null},
+    {id:'a9', nome:'Ricardo Ernesto Tembe',   nasc:'2009-05-15', bi:'901234567I', turma:'10ª A', tel:'+258 84 200 0009', email:'ricardo.t@mail.com', enc:'Ernesto Tembe',      enc_tel:'+258 82 111 0009', estado:'Activo',      morada:'Matola, Infulene',       mat:'2025009', user_id:null},
+    {id:'a10',nome:'Lúcia Fernanda Cumbane',  nasc:'2008-02-28', bi:'012345678J', turma:'11ª A', tel:'+258 84 200 0010', email:'lucia.c@mail.com',   enc:'Fernanda Cumbane',   enc_tel:'+258 82 111 0010', estado:'Transferido', morada:'Maputo, Boane',          mat:'2025010', user_id:null},
+    {id:'a11',nome:'Daniel Sebastião Mucavel',nasc:'2009-08-11', bi:'112233445K', turma:'10ª B', tel:'+258 84 200 0011', email:'daniel.m@mail.com',  enc:'Sebastião Mucavel',  enc_tel:'+258 82 111 0011', estado:'Activo',      morada:'Maputo, KaMubukwane',    mat:'2025011', user_id:null},
+    {id:'a12',nome:'Esperança Rosário Matos', nasc:'2007-10-03', bi:'223344556L', turma:'12ª B', tel:'+258 84 200 0012', email:'esperanca@mail.com', enc:'Rosário Matos',      enc_tel:'+258 82 111 0012', estado:'Activo',      morada:'Maputo, Intaka',         mat:'2025012', user_id:null},
+  ],
+  professores: [
+    {id:'p1', nome:'Prof.ª Ana Cumbe',       disc:'Matemática',      grau:'Mestrado',       email:'ana.cumbe@academiapro.mz', tel:'+258 82 100 0001', turmas:'10ª A, 11ª B, 12ª A', admissao:'2018-02-01', estado:'Activo',  user_id:'u2'},
+    {id:'p2', nome:'Prof. Bruno Langa',      disc:'Português',       grau:'Licenciatura',   email:'bruno.l@academiapro.mz',  tel:'+258 82 100 0002', turmas:'12ª A, 12ª B',       admissao:'2019-08-15', estado:'Activo',  user_id:'u5'},
+    {id:'p3', nome:'Prof.ª Maria Chau',      disc:'Física',          grau:'Licenciatura',   email:'maria.c@academiapro.mz',  tel:'+258 82 100 0003', turmas:'11ª A, 11ª B',       admissao:'2020-01-10', estado:'Licença', user_id:null},
+    {id:'p4', nome:'Prof. João Tembe',       disc:'História',        grau:'Mestrado',       email:'joao.t@academiapro.mz',   tel:'+258 82 100 0004', turmas:'10ª B, 11ª A',       admissao:'2017-03-20', estado:'Activo',  user_id:null},
+    {id:'p5', nome:'Prof.ª Sílvia Muianga',  disc:'Biologia',        grau:'Licenciatura',   email:'silvia.m@academiapro.mz', tel:'+258 82 100 0005', turmas:'10ª A, 10ª B',       admissao:'2021-07-05', estado:'Activo',  user_id:null},
+    {id:'p6', nome:'Prof. Hélio Matsimbe',   disc:'Inglês',          grau:'Licenciatura',   email:'helio.m@academiapro.mz',  tel:'+258 82 100 0006', turmas:'10ª A, 11ª A, 12ª B',admissao:'2022-01-15', estado:'Activo',  user_id:null},
+    {id:'p7', nome:'Prof.ª Lúcia Tembe',     disc:'Química',         grau:'Mestrado',       email:'lucia.t@academiapro.mz',  tel:'+258 82 100 0007', turmas:'11ª B, 12ª A, 12ª B',admissao:'2016-09-01', estado:'Activo',  user_id:null},
+    {id:'p8', nome:'Prof. Osvaldo Cumbe',    disc:'Informática',     grau:'Bacharelato',    email:'osvaldo@academiapro.mz',  tel:'+258 82 100 0008', turmas:'10ª A, 10ª B',       admissao:'2023-02-20', estado:'Activo',  user_id:null},
+  ],
+  notas: [
+    {id:'n1', aluno_id:'a1', disc:'Matemática',  ano:'2025', t1:16, t2:15, t3:17, obs:'Bom desempenho'},
+    {id:'n2', aluno_id:'a1', disc:'Português',   ano:'2025', t1:14, t2:13, t3:15, obs:''},
+    {id:'n3', aluno_id:'a1', disc:'Física',      ano:'2025', t1:12, t2:14, t3:13, obs:''},
+    {id:'n4', aluno_id:'a1', disc:'Inglês',      ano:'2025', t1:17, t2:18, t3:16, obs:'Excelente'},
+    {id:'n5', aluno_id:'a1', disc:'História',    ano:'2025', t1:11, t2:10, t3:12, obs:''},
+    {id:'n6', aluno_id:'a2', disc:'Matemática',  ano:'2025', t1:18, t2:19, t3:18, obs:'Excelente aluna'},
+    {id:'n7', aluno_id:'a2', disc:'Português',   ano:'2025', t1:17, t2:16, t3:17, obs:''},
+    {id:'n8', aluno_id:'a2', disc:'Física',      ano:'2025', t1:15, t2:16, t3:14, obs:''},
+    {id:'n9', aluno_id:'a3', disc:'Física',      ano:'2025', t1:11, t2:10, t3:9,  obs:'Precisa de apoio'},
+    {id:'n10',aluno_id:'a3', disc:'Matemática',  ano:'2025', t1:13, t2:12, t3:11, obs:''},
+    {id:'n11',aluno_id:'a3', disc:'Inglês',      ano:'2025', t1:14, t2:15, t3:13, obs:''},
+    {id:'n12',aluno_id:'a4', disc:'Matemática',  ano:'2025', t1:19, t2:18, t3:19, obs:'Aluna de mérito'},
+    {id:'n13',aluno_id:'a4', disc:'Química',     ano:'2025', t1:18, t2:17, t3:18, obs:''},
+    {id:'n14',aluno_id:'a5', disc:'História',    ano:'2025', t1:8,  t2:9,  t3:8,  obs:'Risco de reprovação'},
+    {id:'n15',aluno_id:'a5', disc:'Português',   ano:'2025', t1:10, t2:9,  t3:11, obs:''},
+    {id:'n16',aluno_id:'a6', disc:'Português',   ano:'2025', t1:15, t2:16, t3:14, obs:''},
+    {id:'n17',aluno_id:'a6', disc:'Biologia',    ano:'2025', t1:17, t2:18, t3:16, obs:'Excelente'},
+    {id:'n18',aluno_id:'a8', disc:'Inglês',      ano:'2025', t1:19, t2:19, t3:20, obs:'Distinção'},
+    {id:'n19',aluno_id:'a8', disc:'Português',   ano:'2025', t1:18, t2:17, t3:18, obs:''},
+    {id:'n20',aluno_id:'a9', disc:'Informática', ano:'2025', t1:16, t2:17, t3:18, obs:''},
+    {id:'n21',aluno_id:'a9', disc:'Matemática',  ano:'2025', t1:14, t2:13, t3:15, obs:''},
+    {id:'n22',aluno_id:'a11',disc:'Matemática',  ano:'2025', t1:7,  t2:6,  t3:8,  obs:'Em risco — precisa reforço urgente'},
+    {id:'n23',aluno_id:'a11',disc:'Português',   ano:'2025', t1:9,  t2:8,  t3:10, obs:''},
+    {id:'n24',aluno_id:'a12',disc:'Biologia',    ano:'2025', t1:15, t2:16, t3:17, obs:''},
+    {id:'n25',aluno_id:'a12',disc:'Química',     ano:'2025', t1:14, t2:15, t3:13, obs:''},
+  ],
+  // horarios[turma] = array of {dia(0-4), periodo(0-7), disc, prof, sala}
+  horarios: {
+    '12ª A': [
+      {id:'h1', dia:0, periodo:0, disc:'Matemática',  prof:'Prof.ª Ana Cumbe',   sala:'Sala 10'},
+      {id:'h2', dia:0, periodo:1, disc:'Português',   prof:'Prof. Bruno Langa',  sala:'Sala 10'},
+      {id:'h3', dia:0, periodo:3, disc:'Inglês',      prof:'Prof. Hélio Matsimbe',sala:'Lab 2'},
+      {id:'h4', dia:1, periodo:0, disc:'Física',      prof:'Prof.ª Maria Chau',  sala:'Lab Fís'},
+      {id:'h5', dia:1, periodo:2, disc:'Matemática',  prof:'Prof.ª Ana Cumbe',   sala:'Sala 10'},
+      {id:'h6', dia:2, periodo:1, disc:'Química',     prof:'Prof.ª Lúcia Tembe', sala:'Lab Quím'},
+      {id:'h7', dia:2, periodo:3, disc:'Português',   prof:'Prof. Bruno Langa',  sala:'Sala 10'},
+      {id:'h8', dia:3, periodo:0, disc:'História',    prof:'Prof. João Tembe',   sala:'Sala 8'},
+      {id:'h9', dia:3, periodo:2, disc:'Inglês',      prof:'Prof. Hélio Matsimbe',sala:'Lab 2'},
+      {id:'h10',dia:4, periodo:1, disc:'Matemática',  prof:'Prof.ª Ana Cumbe',   sala:'Sala 10'},
+      {id:'h11',dia:4, periodo:3, disc:'Química',     prof:'Prof.ª Lúcia Tembe', sala:'Lab Quím'},
+    ],
+    '11ª B': [
+      {id:'h20',dia:0, periodo:1, disc:'Física',      prof:'Prof.ª Maria Chau',  sala:'Lab Fís'},
+      {id:'h21',dia:0, periodo:3, disc:'Matemática',  prof:'Prof.ª Ana Cumbe',   sala:'Sala 7'},
+      {id:'h22',dia:1, periodo:0, disc:'Inglês',      prof:'Prof. Hélio Matsimbe',sala:'Lab 2'},
+      {id:'h23',dia:2, periodo:2, disc:'Biologia',    prof:'Prof.ª Sílvia Muianga',sala:'Lab Bio'},
+      {id:'h24',dia:3, periodo:1, disc:'Química',     prof:'Prof.ª Lúcia Tembe', sala:'Lab Quím'},
+      {id:'h25',dia:4, periodo:0, disc:'Física',      prof:'Prof.ª Maria Chau',  sala:'Lab Fís'},
+    ],
+    '10ª A': [
+      {id:'h30',dia:0, periodo:0, disc:'Português',   prof:'Prof. Bruno Langa',  sala:'Sala 5'},
+      {id:'h31',dia:0, periodo:2, disc:'Biologia',    prof:'Prof.ª Sílvia Muianga',sala:'Lab Bio'},
+      {id:'h32',dia:1, periodo:1, disc:'Inglês',      prof:'Prof. Hélio Matsimbe',sala:'Lab 2'},
+      {id:'h33',dia:2, periodo:0, disc:'Matemática',  prof:'Prof.ª Ana Cumbe',   sala:'Sala 5'},
+      {id:'h34',dia:3, periodo:3, disc:'Informática', prof:'Prof. Osvaldo Cumbe',sala:'Lab Inf'},
+      {id:'h35',dia:4, periodo:2, disc:'História',    prof:'Prof. João Tembe',   sala:'Sala 5'},
+    ],
+  },
+  _nextId: {aluno:13, prof:9, nota:26, user:6, hor:100}
+};
+
+// Runtime state
+let S = {user:null, page:'dashboard', editId:{aluno:null,prof:null,nota:null,hor:null}};
+
+// ─────────────────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────────────────
+const $  = id => document.getElementById(id);
+const now = () => new Date().toLocaleDateString('pt-MZ',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function avg(t1,t2,t3){
+  const vals=[t1,t2,t3].filter(v=>v!==null&&v!==undefined&&v!=='');
+  if(!vals.length)return 0;
+  return +(vals.reduce((a,b)=>a+(+b),0)/vals.length).toFixed(1);
+}
+function avgNota(n){return avg(n.t1,n.t2,n.t3);}
+function gradeClass(m){return m>=14?'grade-a':m>=10?'grade-b':m>=8?'grade-c':'grade-d';}
+function gradeBadge(m){
+  if(m>=14)return`<span class="badge badge-green">Aprovado</span>`;
+  if(m>=10)return`<span class="badge badge-blue">Suficiente</span>`;
+  if(m>=8) return`<span class="badge badge-orange">Em Risco</span>`;
+  return`<span class="badge badge-red">Reprovado</span>`;
+}
+function estadoBadge(e){
+  const m={Activo:'badge-green',Inactivo:'badge-red',Transferido:'badge-gold',Licença:'badge-orange',Suspenso:'badge-red'};
+  return`<span class="badge ${m[e]||'badge-gray'}">${e}</span>`;
+}
+function avatarBg(role){return role==='admin'?'avatar-admin':role==='professor'?'avatar-prof':'avatar-aluno';}
+function genId(type){return DB._nextId[type]++;}
+function progressColor(m){return m>=14?'#15803d':m>=10?'#1d4ed8':m>=8?'#c2410c':'#b91c1c';}
+function discClass(d){
+  if(['Matemática','Física','Química','Informática'].includes(d))return'math';
+  if(['Português','Inglês','Filosofia','Educação Física'].includes(d))return'port';
+  if(['Biologia','Educação Física'].includes(d))return'sci';
+  if(['História','Geografia'].includes(d))return'hist';
+  return'';
+}
+function avatarTag(user){
+  if(user&&user.photo) return `<img src="${user.photo}" alt="">`;
+  return user?user.nome[0]:S.user.nome[0];
+}
+function sbAvatarUpdate(){
+  const av=$('sb-avatar');
+  if(!av)return;
+  if(S.user.photo){av.innerHTML=`<img src="${S.user.photo}" alt="">`;av.style.background='none';}
+  else{av.innerHTML=S.user.nome[0];av.className=`user-avatar ${avatarBg(S.user.role)}`;}
+}
+
+function toast(msg,type='success'){
+  const t=document.createElement('div');
+  const icons={success:'✅',error:'❌',info:'ℹ️'};
+  t.className=`toast toast-${type}`;
+  t.innerHTML=`<span class="toast-icon">${icons[type]}</span><span class="toast-msg">${msg}</span><span class="toast-close" onclick="this.parentElement.remove()">×</span>`;
+  $('toast-stack').appendChild(t);
+  setTimeout(()=>{t.style.transition='opacity .4s';t.style.opacity='0';},3000);
+  setTimeout(()=>t.remove(),3400);
+}
+function openOv(id){$(id).classList.add('show');}
+function closeOv(id){$(id).classList.remove('show');}
+document.querySelectorAll('.overlay').forEach(o=>{
+  o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('show');});
+});
+function confirm2(title,desc,icon,cb){
+  $('conf-title').textContent=title;$('conf-desc').textContent=desc;$('conf-icon').textContent=icon;
+  $('conf-btn').onclick=()=>{closeOv('ov-confirm');cb();};
+  openOv('ov-confirm');
+}
+
+// ─────────────────────────────────────────────────────────
+// SIDEBAR MOBILE
+// ─────────────────────────────────────────────────────────
+function openSidebar(){$('sidebar').classList.add('open');$('sidebar-overlay').classList.add('show');}
+function closeSidebar(){$('sidebar').classList.remove('open');$('sidebar-overlay').classList.remove('show');}
+
+// ─────────────────────────────────────────────────────────
+// AUTH
+// ─────────────────────────────────────────────────────────
+let _role='admin';
+function setRole(el,role){
+  _role=role;
+  document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+function fillDemo(role,user,pass){
+  document.querySelectorAll('.role-btn').forEach(b=>{b.classList.toggle('active',b.dataset.role===role);});
+  _role=role;$('l-user').value=user;$('l-pass').value=pass;
+}
+function doLogin(){
+  const u=$('l-user').value.trim(), p=$('l-pass').value;
+  const found=DB.users.find(x=>x.username===u&&x.password===p&&x.role===_role);
+  if(found){
+    $('l-err').style.display='none';S.user=found;
+    $('login-screen').style.display='none';$('app').style.display='flex';
+    setupSidebar();goPage('dashboard');
+  } else {$('l-err').style.display='block';}
+}
+function doLogout(){
+  S.user=null;$('app').style.display='none';$('login-screen').style.display='flex';$('l-pass').value='';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('login-screen').style.display!=='none')doLogin();});
+
+// ─────────────────────────────────────────────────────────
+// SIDEBAR SETUP
+// ─────────────────────────────────────────────────────────
+const NAV_ITEMS = {
+  admin:[
+    {section:'Principal'},
+    {id:'dashboard',icon:'📊',label:'Dashboard'},
+    {section:'Académico'},
+    {id:'alunos',icon:'🎒',label:'Alunos'},
+    {id:'professores',icon:'👩‍🏫',label:'Professores'},
+    {id:'notas',icon:'📝',label:'Avaliações'},
+    {section:'Organização'},
+    {id:'horarios',icon:'📅',label:'Horários'},
+    {id:'turmas',icon:'🏫',label:'Turmas'},
+    {section:'Sistema'},
+    {id:'relatorios',icon:'📈',label:'Relatórios'},
+    {id:'perfil',icon:'⚙️',label:'Configurações'},
+  ],
+  professor:[
+    {section:'Principal'},
+    {id:'dashboard',icon:'📊',label:'Visão Geral'},
+    {section:'Académico'},
+    {id:'meus-alunos',icon:'🎒',label:'Meus Alunos'},
+    {id:'notas',icon:'📝',label:'Avaliações'},
+    {section:'Organização'},
+    {id:'horarios',icon:'📅',label:'Horários'},
+    {section:'Perfil'},
+    {id:'perfil',icon:'👤',label:'Meu Perfil'},
+  ],
+  aluno:[
+    {section:'Principal'},
+    {id:'dashboard',icon:'🏠',label:'Início'},
+    {id:'notas',icon:'📊',label:'Minhas Notas'},
+    {section:'Escola'},
+    {id:'horarios',icon:'📅',label:'Meu Horário'},
+    {section:'Perfil'},
+    {id:'perfil',icon:'👤',label:'Meu Perfil'},
+  ],
+};
+function setupSidebar(){
+  const u=S.user;
+  sbAvatarUpdate();
+  $('sb-name').textContent=u.nome;
+  $('sb-role').textContent=u.role==='admin'?'Administrador':u.role==='professor'?'Professor':'Aluno';
+  const items=NAV_ITEMS[u.role]||[];
+  $('sidebar-nav').innerHTML=items.map(it=>{
+    if(it.section)return`<div class="nav-section-label">${it.section}</div>`;
+    return`<div class="nav-item" id="nav-${it.id}" onclick="goPage('${it.id}');closeSidebar()"><span class="nav-icon">${it.icon}</span>${it.label}</div>`;
+  }).join('');
+}
+function setActiveNav(id){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const el=$(`nav-${id}`);if(el)el.classList.add('active');
+}
+
+// ─────────────────────────────────────────────────────────
+// ROUTING
+// ─────────────────────────────────────────────────────────
+const PAGE_TITLES={dashboard:'Dashboard','meus-alunos':'Meus Alunos',alunos:'Gestão de Alunos',professores:'Corpo Docente',notas:'Avaliações & Notas',horarios:'Horários',relatorios:'Relatórios',turmas:'Turmas',perfil:'Perfil'};
+function goPage(id){
+  S.page=id;setActiveNav(id);
+  $('topbar-title').textContent=PAGE_TITLES[id]||id;
+  $('global-search').value='';
+  renderPage(id);
+}
+function renderPage(id){
+  const body=$('page-body');body.innerHTML='';
+  const map={
+    dashboard:()=>S.user.role==='admin'?pageAdminDash():S.user.role==='professor'?pageProfDash():pageAlunoDash(),
+    alunos:pageAdminAlunos,
+    'meus-alunos':pageProfAlunos,
+    professores:pageAdminProfs,
+    notas:()=>S.user.role==='aluno'?pageAlunoNotas():pageNotasAdmin(),
+    horarios:pageHorarios,
+    relatorios:pageRelatorios,
+    turmas:pageTurmas,
+    perfil:pagePerfil,
+  };
+  const fn=map[id];if(fn)body.innerHTML=fn();
+  if(id==='alunos')setTimeout(()=>filterAlunos(),0);
+  if(id==='meus-alunos')setTimeout(()=>filterProfAlunos(),0);
+  if(id==='professores')setTimeout(()=>filterProfs(),0);
+  if(id==='notas'&&S.user.role!=='aluno')setTimeout(()=>filterNotas(),0);
+  if(id==='horarios')setTimeout(()=>renderHorarioView(),0);
+  if(id==='turmas')setTimeout(()=>renderTurmasPage(),0);
+}
+
+// ─────────────────────────────────────────────────────────
+// ADMIN DASHBOARD
+// ─────────────────────────────────────────────────────────
+function pageAdminDash(){
+  const totalAlunos=DB.alunos.length, totalProfs=DB.professores.length;
+  const ativos=DB.alunos.filter(a=>a.estado==='Activo').length;
+  const todasMedias=DB.notas.map(n=>avgNota(n));
+  const aprovados=todasMedias.filter(m=>m>=10).length, emRisco=todasMedias.filter(m=>m<10).length;
+  const turmas=['8ª A','8ª B','9ª A','9ª B','10ª A','10ª B','11ª A','11ª B','12ª A','12ª B'];
+  const tCounts=turmas.map(t=>DB.alunos.filter(a=>a.turma===t).length);
+  const maxT=Math.max(...tCounts,1);
+  const recentAlunos=[...DB.alunos].slice(-5).reverse();
+  return`
+  <div class="dash-hero">
+    <div class="dash-hero-bg"></div>
+    <div class="dash-hero-content">
+      <div class="dash-hero-greeting">Bem-vindo de volta</div>
+      <div class="dash-hero-name">${S.user.nome}</div>
+      <div class="dash-hero-sub">${now()} — Ano Lectivo 2025</div>
+    </div>
+    <div class="dash-hero-right">
+      <div class="dash-hero-date">Ano Lectivo</div>
+      <div class="dash-hero-year">2025</div>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-card-accent" style="background:#c8932a;"></div><div class="stat-icon-wrap" style="background:var(--c-gold-light);">🎒</div><div class="stat-value">${totalAlunos}</div><div class="stat-label">Alunos Matriculados</div><div class="stat-trend"><span class="trend-up">↑</span><span style="color:var(--c-ink3)">${ativos} activos</span></div></div>
+    <div class="stat-card"><div class="stat-card-accent" style="background:#0f766e;"></div><div class="stat-icon-wrap" style="background:var(--c-teal-bg);">👩‍🏫</div><div class="stat-value">${totalProfs}</div><div class="stat-label">Corpo Docente</div><div class="stat-trend"><span class="trend-up">↑</span><span style="color:var(--c-ink3)">${DB.professores.filter(p=>p.estado==='Activo').length} activos</span></div></div>
+    <div class="stat-card"><div class="stat-card-accent" style="background:#15803d;"></div><div class="stat-icon-wrap" style="background:var(--c-green-bg);">✅</div><div class="stat-value">${aprovados}</div><div class="stat-label">Avaliações Aprovadas</div><div class="stat-trend"><span class="trend-up">↑</span><span style="color:var(--c-ink3)">de ${DB.notas.length} no total</span></div></div>
+    <div class="stat-card"><div class="stat-card-accent" style="background:#b91c1c;"></div><div class="stat-icon-wrap" style="background:var(--c-red-bg);">⚠️</div><div class="stat-value">${emRisco}</div><div class="stat-label">Em Risco / Reprovadas</div><div class="stat-trend"><span class="trend-down">↓</span><span style="color:var(--c-ink3)">requerem atenção</span></div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-header"><div><div class="card-title">Distribuição por Turma</div><div class="card-subtitle">Nº de alunos matriculados</div></div></div>
+      <div class="card-body padded">
+        <div class="mini-chart">${turmas.map((t,i)=>`<div class="mc-bar" style="height:${Math.max(6,Math.round((tCounts[i]/maxT)*54))}px;background:${tCounts[i]>0?'linear-gradient(to top, var(--c-gold), #f59e0b)':'var(--c-border)'}"><div class="mc-bar-tip">${t}: ${tCounts[i]} alunos</div></div>`).join('')}</div>
+        <div class="mc-labels">${turmas.map(t=>`<div class="mc-label">${t.replace('ª','')}</div>`).join('')}</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Últimos Alunos Registados</div><button class="btn btn-gold btn-sm" onclick="goPage('alunos')">Ver todos →</button></div>
+      <div class="card-body"><div class="table-wrap"><table class="data-table"><thead><tr><th>Nome</th><th>Turma</th><th>Estado</th></tr></thead><tbody>${recentAlunos.map(a=>`<tr><td class="td-primary">${a.nome}</td><td><span class="tag tag-gold">${a.turma}</span></td><td>${estadoBadge(a.estado)}</td></tr>`).join('')}</tbody></table></div></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Desempenho por Disciplina</div><div class="card-subtitle">Média geral das avaliações</div></div>
+      <div class="card-body padded">${(()=>{const discs=[...new Set(DB.notas.map(n=>n.disc))];return discs.map(d=>{const ns=DB.notas.filter(n=>n.disc===d);const m=ns.length?(ns.reduce((a,n)=>a+avgNota(n),0)/ns.length).toFixed(1):0;const pct=Math.round((+m/20)*100);return`<div style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;"><span style="font-size:13px;font-weight:500;">${d}</span><span style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:${progressColor(+m)};">${m}</span></div><div class="progress progress-sm"><div class="progress-bar" style="width:${pct}%;background:${progressColor(+m)};"></div></div></div>`;}).join('');})()}</div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Actividade Recente</div></div>
+      <div class="card-body padded">
+        <div class="activity-item"><div class="activity-dot" style="background:var(--c-green);"></div><div class="activity-text">Aluna <b>Fátima Machava</b> obteve média de 18.7 em Matemática</div><div class="activity-time">Hoje</div></div>
+        <div class="activity-item"><div class="activity-dot" style="background:var(--c-red);"></div><div class="activity-text">Aluno <b>Daniel Mucavel</b> em risco — média 7.0</div><div class="activity-time">Ontem</div></div>
+        <div class="activity-item"><div class="activity-dot" style="background:var(--c-gold);"></div><div class="activity-text">Nova matrícula — <b>Esperança Matos</b> registada na 12ª B</div><div class="activity-time">2 dias</div></div>
+        <div class="activity-item"><div class="activity-dot" style="background:var(--c-teal);"></div><div class="activity-text">Prof.ª <b>Maria Chau</b> iniciou período de licença</div><div class="activity-time">3 dias</div></div>
+        <div class="activity-item"><div class="activity-dot" style="background:var(--c-blue);"></div><div class="activity-text">Notas do 3º trimestre lançadas por <b>Prof. Bruno Langa</b></div><div class="activity-time">1 semana</div></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─────────────────────────────────────────────────────────
+// PROFESSOR DASHBOARD
+// ─────────────────────────────────────────────────────────
+function pageProfDash(){
+  const profData=DB.professores.find(p=>p.user_id===S.user.id)||DB.professores[0];
+  const medias=DB.notas.map(n=>avgNota(n));
+  const aprov=medias.filter(m=>m>=10).length, risco=medias.filter(m=>m<10).length;
+  const turmasList=profData.turmas.split(',').map(t=>t.trim()).filter(Boolean);
+  return`
+  <div class="prof-hero">
+    <div class="prof-hero-left">
+      <div class="prof-hero-tag">📚 ${profData.disc}</div>
+      <div class="prof-hero-name">${S.user.nome}</div>
+      <div class="prof-hero-disc">${now()}</div>
+    </div>
+    <div class="prof-kpis">
+      <div class="prof-kpi"><div class="prof-kpi-val">${DB.alunos.filter(a=>a.estado==='Activo').length}</div><div class="prof-kpi-lbl">Alunos</div></div>
+      <div class="prof-kpi"><div class="prof-kpi-val">${aprov}</div><div class="prof-kpi-lbl">Aprovados</div></div>
+      <div class="prof-kpi"><div class="prof-kpi-val">${risco}</div><div class="prof-kpi-lbl">Em Risco</div></div>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-icon-wrap" style="background:var(--c-teal-bg);">🏫</div><div class="stat-value">${turmasList.length}</div><div class="stat-label">Turmas Atribuídas</div></div>
+    <div class="stat-card"><div class="stat-icon-wrap" style="background:var(--c-green-bg);">📝</div><div class="stat-value">${DB.notas.length}</div><div class="stat-label">Avaliações Lançadas</div></div>
+    <div class="stat-card"><div class="stat-icon-wrap" style="background:var(--c-gold-light);">⭐</div><div class="stat-value">${(medias.reduce((a,b)=>a+b,0)/Math.max(medias.length,1)).toFixed(1)}</div><div class="stat-label">Média Geral das Turmas</div></div>
+    <div class="stat-card"><div class="stat-icon-wrap" style="background:var(--c-orange-bg);">⚠️</div><div class="stat-value">${risco}</div><div class="stat-label">Alunos em Risco</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Minhas Turmas</div><button class="btn btn-ghost btn-sm" onclick="goPage('meus-alunos')">Ver alunos →</button></div>
+      <div class="card-body padded">${turmasList.map(t=>{const cnt=DB.alunos.filter(a=>a.turma===t).length;const ns=DB.notas.filter(n=>{const a=DB.alunos.find(x=>x.id===n.aluno_id);return a&&a.turma===t;});const m=ns.length?(ns.reduce((s,n)=>s+avgNota(n),0)/ns.length).toFixed(1):'-';return`<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--c-border);"><div><div style="font-weight:600;font-size:14px;">${t}</div><div style="font-size:12px;color:var(--c-ink3);">${cnt} aluno${cnt!==1?'s':''}</div></div><div style="display:flex;align-items:center;gap:10px;"><span style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:600;">Média: ${m}</span><span class="badge badge-teal">Activa</span></div></div>`;}).join('')}</div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Alunos em Risco</div><span class="badge badge-red">${risco} alunos</span></div>
+      <div class="card-body"><div class="table-wrap"><table class="data-table"><thead><tr><th>Aluno</th><th>Disciplina</th><th>Média</th></tr></thead><tbody>${DB.notas.filter(n=>avgNota(n)<10).map(n=>{const a=DB.alunos.find(x=>x.id===n.aluno_id);if(!a)return'';const m=avgNota(n);return`<tr><td class="td-primary">${a.nome.split(' ').slice(0,2).join(' ')}</td><td><span class="tag tag-blue">${n.disc}</span></td><td><span class="grade-avg ${gradeClass(m)}">${m}</span></td></tr>`;}).join('')||`<tr><td colspan="3"><div class="empty"><div class="empty-icon">✅</div><div class="empty-title">Nenhum aluno em risco</div></div></td></tr>`}</tbody></table></div></div>
+    </div>
+  </div>`;
+}
+
+// ─────────────────────────────────────────────────────────
+// ALUNO DASHBOARD
+// ─────────────────────────────────────────────────────────
+function pageAlunoDash(){
+  const alunoData=DB.alunos.find(a=>a.user_id===S.user.id)||DB.alunos[0];
+  const minhasNotas=DB.notas.filter(n=>n.aluno_id===alunoData.id);
+  const medias=minhasNotas.map(n=>avgNota(n));
+  const mediaGeral=medias.length?(medias.reduce((a,b)=>a+b,0)/medias.length).toFixed(1):'-';
+  const aprov=medias.filter(m=>m>=10).length;
+  return`
+  <div class="aluno-hero">
+    <div class="aluno-orb1"></div><div class="aluno-orb2"></div>
+    <div class="aluno-hero-inner">
+      <div class="aluno-hi">Portal do Aluno</div>
+      <div class="aluno-name">${alunoData.nome.split(' ')[0]}</div>
+      <div class="aluno-meta"><span class="aluno-turma-badge">${alunoData.turma}</span><span class="aluno-sep">·</span><span class="aluno-year">Nº ${alunoData.mat} · 2025</span></div>
+      <div class="aluno-stats-row">
+        <div class="aluno-stat"><div class="aluno-stat-val">${mediaGeral}</div><div class="aluno-stat-lbl">Média Geral</div></div>
+        <div class="aluno-stat"><div class="aluno-stat-val">${minhasNotas.length}</div><div class="aluno-stat-lbl">Disciplinas</div></div>
+        <div class="aluno-stat"><div class="aluno-stat-val">${aprov}</div><div class="aluno-stat-lbl">Aprovadas</div></div>
+        <div class="aluno-stat"><div class="aluno-stat-val">${minhasNotas.length-aprov}</div><div class="aluno-stat-lbl">Em Risco</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="g1-2">
+    <div><div class="card" style="margin-bottom:0">
+      <div class="card-header"><div class="card-title">Informações Pessoais</div></div>
+      <div class="card-body padded">
+        <div class="info-row"><span class="info-label">Nome completo</span><span class="info-value">${alunoData.nome}</span></div>
+        <div class="info-row"><span class="info-label">Turma</span><span class="info-value"><span class="tag tag-gold">${alunoData.turma}</span></span></div>
+        <div class="info-row"><span class="info-label">Nº Matrícula</span><span class="info-value td-mono">${alunoData.mat}</span></div>
+        <div class="info-row"><span class="info-label">Telefone</span><span class="info-value">${alunoData.tel}</span></div>
+        <div class="info-row"><span class="info-label">Encarregado</span><span class="info-value">${alunoData.enc}</span></div>
+        <div class="info-row"><span class="info-label">Estado</span><span class="info-value">${estadoBadge(alunoData.estado)}</span></div>
+      </div>
+    </div></div>
+    <div><div class="card"><div class="card-header"><div class="card-title">Notas por Disciplina</div><button class="btn btn-ghost btn-sm" onclick="goPage('notas')">Ver detalhes →</button></div>
+    <div class="card-body padded">${minhasNotas.length?minhasNotas.map(n=>{const m=avgNota(n);const pct=Math.round((m/20)*100);return`<div style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;"><span style="font-size:13px;font-weight:500;">${n.disc}</span><span class="grade-avg ${gradeClass(m)}" style="font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;">${m}</span></div><div class="progress progress-md"><div class="progress-bar" style="width:${pct}%;background:${progressColor(m)};"></div></div></div>`;}).join(''):`<div class="empty"><div class="empty-icon">📊</div><div class="empty-title">Sem notas registadas</div></div>`}
+    </div></div></div>
+  </div>`;
+}
+
+// ─────────────────────────────────────────────────────────
+// ADMIN: ALUNOS
+// ─────────────────────────────────────────────────────────
+function pageAdminAlunos(){
+  return`
+  <div class="filter-row">
+    <input class="filter-input" id="f-al-nome" placeholder="🔍 Pesquisar por nome…" oninput="filterAlunos()">
+    <select class="filter-input" id="f-al-turma" onchange="filterAlunos()"><option value="">Todas as turmas</option>${['8ª A','8ª B','9ª A','9ª B','10ª A','10ª B','11ª A','11ª B','12ª A','12ª B'].map(t=>`<option>${t}</option>`).join('')}</select>
+    <select class="filter-input" id="f-al-estado" onchange="filterAlunos()"><option value="">Todos os estados</option><option>Activo</option><option>Inactivo</option><option>Transferido</option><option>Suspenso</option></select>
+    <div class="filter-spacer"></div>
+    <span id="al-count" style="font-size:12px;color:var(--c-ink3);align-self:center;"></span>
+    <button class="btn btn-gold" onclick="openAddAluno()">＋ Novo Aluno</button>
+  </div>
+  <div class="card"><div class="card-body"><div class="table-wrap"><table class="data-table">
+    <thead><tr><th>Nº</th><th>Nome</th><th>Turma</th><th>Telefone</th><th>Encarregado</th><th>Estado</th><th>Acções</th></tr></thead>
+    <tbody id="tbl-alunos"></tbody>
+  </table></div></div></div>`;
+}
+function filterAlunos(){
+  const fn=($('f-al-nome')||{value:''}).value.toLowerCase();
+  const ft=($('f-al-turma')||{value:''}).value;
+  const fe=($('f-al-estado')||{value:''}).value;
+  const list=DB.alunos.filter(a=>a.nome.toLowerCase().includes(fn)&&(!ft||a.turma===ft)&&(!fe||a.estado===fe));
+  const cnt=$('al-count');if(cnt)cnt.textContent=`${list.length} aluno${list.length!==1?'s':''}`;
+  const tbody=$('tbl-alunos');if(!tbody)return;
+  tbody.innerHTML=list.length?list.map(a=>`
+    <tr>
+      <td class="td-mono td-muted">${a.mat}</td>
+      <td><div style="display:flex;align-items:center;gap:10px;">
+        <div class="avatar-sm avatar-aluno" style="color:#fff;">${a.nome[0]}</div>
+        <div><div class="td-primary">${a.nome}</div><div style="font-size:11px;color:var(--c-ink3);">${a.email}</div></div>
+      </div></td>
+      <td><span class="tag tag-gold">${a.turma}</span></td>
+      <td class="td-muted">${a.tel}</td>
+      <td class="td-muted">${a.enc}</td>
+      <td>${estadoBadge(a.estado)}</td>
+      <td><div style="display:flex;gap:5px;">
+        <button class="btn btn-success btn-sm btn-icon" onclick="editAluno('${a.id}')" title="Editar">✏️</button>
+        <button class="btn btn-danger btn-sm btn-icon" onclick="confirmDeleteAluno('${a.id}')" title="Eliminar">🗑️</button>
+      </div></td>
+    </tr>`).join(''):`<tr><td colspan="7"><div class="empty"><div class="empty-icon">🎒</div><div class="empty-title">Nenhum aluno encontrado</div></div></td></tr>`;
+}
+function openAddAluno(){
+  S.editId.aluno=null;
+  ['al-nome','al-nasc','al-bi','al-tel','al-email','al-enc','al-enc-tel','al-morada'].forEach(id=>$(id)&&($(id).value=''));
+  $('al-turma').value='12ª A';$('al-estado').value='Activo';$('al-mat').value='Auto-gerado';
+  $('ov-aluno-title').textContent='Novo Aluno';openOv('ov-aluno');
+}
+function editAluno(id){
+  const a=DB.alunos.find(x=>x.id===id);if(!a)return;
+  S.editId.aluno=id;
+  $('al-nome').value=a.nome;$('al-nasc').value=a.nasc;$('al-bi').value=a.bi;
+  $('al-turma').value=a.turma;$('al-tel').value=a.tel;$('al-email').value=a.email;
+  $('al-enc').value=a.enc;$('al-enc-tel').value=a.enc_tel;
+  $('al-estado').value=a.estado;$('al-mat').value=a.mat;$('al-morada').value=a.morada||'';
+  $('ov-aluno-title').textContent='Editar Aluno';openOv('ov-aluno');
+}
+function saveAluno(){
+  const nome=$('al-nome').value.trim();if(!nome){toast('O nome é obrigatório.','error');return;}
+  const obj={nome,nasc:$('al-nasc').value,bi:$('al-bi').value.trim(),turma:$('al-turma').value,tel:$('al-tel').value.trim(),email:$('al-email').value.trim(),enc:$('al-enc').value.trim(),enc_tel:$('al-enc-tel').value.trim(),estado:$('al-estado').value,morada:$('al-morada').value.trim()};
+  if(S.editId.aluno){
+    const idx=DB.alunos.findIndex(x=>x.id===S.editId.aluno);DB.alunos[idx]={...DB.alunos[idx],...obj};toast('Aluno actualizado!');
+  }else{
+    const n=genId('aluno');const mat=`2025${String(n).padStart(3,'0')}`;
+    DB.alunos.push({id:'a'+n,...obj,mat,user_id:null});toast('Aluno registado!');
+  }
+  closeOv('ov-aluno');filterAlunos();
+}
+function confirmDeleteAluno(id){
+  const a=DB.alunos.find(x=>x.id===id);
+  confirm2('Eliminar aluno',`Tem a certeza que deseja eliminar "${a.nome}"?`,'🗑️',()=>{
+    DB.alunos=DB.alunos.filter(x=>x.id!==id);DB.notas=DB.notas.filter(n=>n.aluno_id!==id);
+    filterAlunos();toast('Aluno eliminado.','info');
+  });
+}
+
+// ─────────────────────────────────────────────────────────
+// PROFESSOR: MEUS ALUNOS
+// ─────────────────────────────────────────────────────────
+function pageProfAlunos(){
+  return`
+  <div class="filter-row">
+    <input class="filter-input" id="f-pa-nome" placeholder="🔍 Pesquisar…" oninput="filterProfAlunos()">
+    <select class="filter-input" id="f-pa-turma" onchange="filterProfAlunos()"><option value="">Todas as turmas</option>${['10ª A','10ª B','11ª A','11ª B','12ª A','12ª B'].map(t=>`<option>${t}</option>`).join('')}</select>
+    <div class="filter-spacer"></div>
+    <span id="pa-count" style="font-size:12px;color:var(--c-ink3);align-self:center;"></span>
+  </div>
+  <div class="card"><div class="card-body"><div class="table-wrap"><table class="data-table">
+    <thead><tr><th>Nº</th><th>Nome</th><th>Turma</th><th>Telefone</th><th>Estado</th><th>Média</th></tr></thead>
+    <tbody id="tbl-prof-alunos"></tbody>
+  </table></div></div></div>`;
+}
+function filterProfAlunos(){
+  const fn=($('f-pa-nome')||{value:''}).value.toLowerCase();
+  const ft=($('f-pa-turma')||{value:''}).value;
+  const list=DB.alunos.filter(a=>a.nome.toLowerCase().includes(fn)&&(!ft||a.turma===ft));
+  const cnt=$('pa-count');if(cnt)cnt.textContent=`${list.length} aluno${list.length!==1?'s':''}`;
+  const tbody=$('tbl-prof-alunos');if(!tbody)return;
+  tbody.innerHTML=list.length?list.map(a=>{
+    const ns=DB.notas.filter(n=>n.aluno_id===a.id);
+    const m=ns.length?(ns.reduce((s,n)=>s+avgNota(n),0)/ns.length).toFixed(1):'-';
+    return`<tr>
+      <td class="td-mono td-muted">${a.mat}</td>
+      <td><div style="display:flex;align-items:center;gap:10px;">
+        <div class="avatar-sm avatar-aluno" style="color:#fff;">${a.nome[0]}</div>
+        <div><div class="td-primary">${a.nome}</div><div style="font-size:11px;color:var(--c-ink3);">${a.email}</div></div>
+      </div></td>
+      <td><span class="tag tag-teal">${a.turma}</span></td>
+      <td class="td-muted">${a.tel}</td>
+      <td>${estadoBadge(a.estado)}</td>
+      <td>${m!=='-'?`<span class="grade-avg ${gradeClass(+m)}" style="font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;">${m}</span>`:'-'}</td>
+    </tr>`;
+  }).join(''):`<tr><td colspan="6"><div class="empty"><div class="empty-icon">🎒</div><div class="empty-title">Sem alunos</div></div></td></tr>`;
+}
+
+// ─────────────────────────────────────────────────────────
+// ADMIN: PROFESSORES
+// ─────────────────────────────────────────────────────────
+function pageAdminProfs(){
+  return`
+  <div class="filter-row">
+    <input class="filter-input" id="f-pf-nome" placeholder="🔍 Pesquisar…" oninput="filterProfs()">
+    <select class="filter-input" id="f-pf-disc" onchange="filterProfs()"><option value="">Todas as disciplinas</option>${['Matemática','Português','Física','Química','Biologia','História','Geografia','Inglês','Filosofia','Informática'].map(d=>`<option>${d}</option>`).join('')}</select>
+    <select class="filter-input" id="f-pf-estado" onchange="filterProfs()"><option value="">Todos os estados</option><option>Activo</option><option>Licença</option><option>Inactivo</option></select>
+    <div class="filter-spacer"></div>
+    <span id="pf-count" style="font-size:12px;color:var(--c-ink3);align-self:center;"></span>
+    <button class="btn btn-gold" onclick="openAddProf()">＋ Novo Professor</button>
+  </div>
+  <div class="card"><div class="card-body"><div class="table-wrap"><table class="data-table">
+    <thead><tr><th>Professor</th><th>Disciplina</th><th>Grau</th><th>Turmas</th><th>Admissão</th><th>Estado</th><th>Acções</th></tr></thead>
+    <tbody id="tbl-profs"></tbody>
+  </table></div></div></div>`;
+}
+function filterProfs(){
+  const fn=($('f-pf-nome')||{value:''}).value.toLowerCase();
+  const fd=($('f-pf-disc')||{value:''}).value;
+  const fe=($('f-pf-estado')||{value:''}).value;
+  const list=DB.professores.filter(p=>p.nome.toLowerCase().includes(fn)&&(!fd||p.disc===fd)&&(!fe||p.estado===fe));
+  const cnt=$('pf-count');if(cnt)cnt.textContent=`${list.length} professor${list.length!==1?'es':''}`;
+  const tbody=$('tbl-profs');if(!tbody)return;
+  tbody.innerHTML=list.length?list.map(p=>`
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:10px;">
+        <div class="avatar-sm avatar-prof" style="color:#fff;">${p.nome.replace(/^(Prof\.ª |Prof\. |Dr\. |Dra\. )/,'')[0]}</div>
+        <div><div class="td-primary">${p.nome}</div><div style="font-size:11px;color:var(--c-ink3);">${p.email}</div></div>
+      </div></td>
+      <td><span class="tag tag-teal">${p.disc}</span></td>
+      <td class="td-muted">${p.grau}</td>
+      <td class="td-muted" style="font-size:12px;">${p.turmas}</td>
+      <td class="td-mono td-muted">${p.admissao||'-'}</td>
+      <td>${estadoBadge(p.estado)}</td>
+      <td><div style="display:flex;gap:5px;">
+        <button class="btn btn-success btn-sm btn-icon" onclick="editProf('${p.id}')" title="Editar">✏️</button>
+        <button class="btn btn-danger btn-sm btn-icon" onclick="confirmDeleteProf('${p.id}')" title="Eliminar">🗑️</button>
+      </div></td>
+    </tr>`).join(''):`<tr><td colspan="7"><div class="empty"><div class="empty-icon">👩‍🏫</div><div class="empty-title">Nenhum professor encontrado</div></div></td></tr>`;
+}
+function openAddProf(){
+  S.editId.prof=null;
+  ['pf-nome','pf-email','pf-tel','pf-turmas'].forEach(id=>$(id)&&($(id).value=''));
+  $('pf-disc').value='Matemática';$('pf-grau').value='Licenciatura';$('pf-estado').value='Activo';$('pf-admissao').value='';
+  $('ov-prof-title').textContent='Novo Professor';openOv('ov-prof');
+}
+function editProf(id){
+  const p=DB.professores.find(x=>x.id===id);if(!p)return;
+  S.editId.prof=id;
+  $('pf-nome').value=p.nome;$('pf-disc').value=p.disc;$('pf-grau').value=p.grau;
+  $('pf-email').value=p.email;$('pf-tel').value=p.tel;$('pf-turmas').value=p.turmas;
+  $('pf-admissao').value=p.admissao||'';$('pf-estado').value=p.estado;
+  $('ov-prof-title').textContent='Editar Professor';openOv('ov-prof');
+}
+function saveProf(){
+  const nome=$('pf-nome').value.trim();if(!nome){toast('O nome é obrigatório.','error');return;}
+  const obj={nome,disc:$('pf-disc').value,grau:$('pf-grau').value,email:$('pf-email').value.trim(),tel:$('pf-tel').value.trim(),turmas:$('pf-turmas').value.trim(),admissao:$('pf-admissao').value,estado:$('pf-estado').value};
+  if(S.editId.prof){
+    const idx=DB.professores.findIndex(x=>x.id===S.editId.prof);DB.professores[idx]={...DB.professores[idx],...obj};toast('Professor actualizado!');
+  }else{DB.professores.push({id:'p'+genId('prof'),...obj,user_id:null});toast('Professor registado!');}
+  closeOv('ov-prof');filterProfs();
+}
+function confirmDeleteProf(id){
+  const p=DB.professores.find(x=>x.id===id);
+  confirm2('Eliminar professor',`Remover "${p.nome}" do corpo docente?`,'🗑️',()=>{
+    DB.professores=DB.professores.filter(x=>x.id!==id);filterProfs();toast('Professor removido.','info');
+  });
+}
+
+// ─────────────────────────────────────────────────────────
+// NOTAS — ADMIN & PROFESSOR
+// ─────────────────────────────────────────────────────────
+function pageNotasAdmin(){
+  const canEdit=(S.user.role==='admin'||S.user.role==='professor');
+  return`
+  <div class="filter-row">
+    <input class="filter-input" id="f-nt-nome" placeholder="🔍 Pesquisar aluno…" oninput="filterNotas()">
+    <select class="filter-input" id="f-nt-aluno" onchange="filterNotas()"><option value="">Todos os alunos</option>${DB.alunos.map(a=>`<option value="${a.id}">${a.nome}</option>`).join('')}</select>
+    <select class="filter-input" id="f-nt-disc" onchange="filterNotas()"><option value="">Todas as disciplinas</option>${['Matemática','Português','Física','Química','Biologia','História','Inglês','Informática'].map(d=>`<option>${d}</option>`).join('')}</select>
+    <select class="filter-input" id="f-nt-estado" onchange="filterNotas()"><option value="">Todos</option><option value="aprov">Aprovados (≥10)</option><option value="risco">Em Risco (&lt;10)</option></select>
+    <div class="filter-spacer"></div>
+    <span id="nt-count" style="font-size:12px;color:var(--c-ink3);align-self:center;"></span>
+    ${canEdit?`<button class="btn btn-gold" onclick="openAddNota()">＋ Lançar Nota</button>`:''}
+  </div>
+  <div class="card"><div class="card-body"><div class="table-wrap"><table class="data-table">
+    <thead><tr><th>Aluno</th><th>Turma</th><th>Disciplina</th><th>1º Trim</th><th>2º Trim</th><th>3º Trim</th><th>Média</th><th>Estado</th><th>Obs.</th>${canEdit?'<th>Acções</th>':''}</tr></thead>
+    <tbody id="tbl-notas"></tbody>
+  </table></div></div></div>`;
+}
+function filterNotas(){
+  const fn=($('f-nt-nome')||{value:''}).value.toLowerCase();
+  const fa=($('f-nt-aluno')||{value:''}).value;
+  const fd=($('f-nt-disc')||{value:''}).value;
+  const fe=($('f-nt-estado')||{value:''}).value;
+  const canEdit=(S.user.role==='admin'||S.user.role==='professor');
+  const list=DB.notas.filter(n=>{
+    const a=DB.alunos.find(x=>x.id===n.aluno_id);if(!a)return false;
+    const m=avgNota(n);
+    return a.nome.toLowerCase().includes(fn)&&(!fa||n.aluno_id===fa)&&(!fd||n.disc===fd)&&(!fe||(fe==='aprov'?m>=10:m<10));
+  });
+  const cnt=$('nt-count');if(cnt)cnt.textContent=`${list.length} registo${list.length!==1?'s':''}`;
+  const tbody=$('tbl-notas');if(!tbody)return;
+  tbody.innerHTML=list.length?list.map(n=>{
+    const a=DB.alunos.find(x=>x.id===n.aluno_id);if(!a)return'';
+    const m=avgNota(n);
+    return`<tr>
+      <td><div class="td-primary" style="font-size:13px;">${a.nome}</div></td>
+      <td><span class="tag tag-gold">${a.turma}</span></td>
+      <td><span class="tag tag-blue">${n.disc}</span></td>
+      <td><span class="grade-pill ${gradeClass(n.t1)}">${n.t1}</span></td>
+      <td><span class="grade-pill ${gradeClass(n.t2)}">${n.t2}</span></td>
+      <td><span class="grade-pill ${gradeClass(n.t3||0)}">${n.t3||'—'}</span></td>
+      <td><span class="grade-avg ${gradeClass(m)}" style="font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;">${m}</span></td>
+      <td>${gradeBadge(m)}</td>
+      <td class="td-muted" style="font-size:11px;max-width:110px;overflow:hidden;text-overflow:ellipsis;">${n.obs||'—'}</td>
+      ${canEdit?`<td><div style="display:flex;gap:5px;"><button class="btn btn-success btn-sm btn-icon" onclick="editNota('${n.id}')" title="Editar">✏️</button><button class="btn btn-danger btn-sm btn-icon" onclick="confirmDeleteNota('${n.id}')" title="Eliminar">🗑️</button></div></td>`:''}
+    </tr>`;
+  }).join(''):`<tr><td colspan="${canEdit?10:9}"><div class="empty"><div class="empty-icon">📊</div><div class="empty-title">Nenhum registo encontrado</div></div></td></tr>`;
+}
+function openAddNota(){
+  S.editId.nota=null;
+  // If professor, pre-filter discipline
+  const profData=S.user.role==='professor'?DB.professores.find(p=>p.user_id===S.user.id)||DB.professores[0]:null;
+  $('nt-aluno').innerHTML=DB.alunos.map(a=>`<option value="${a.id}">${a.nome} — ${a.turma}</option>`).join('');
+  ['nt-t1','nt-t2','nt-t3','nt-obs'].forEach(id=>$(id)&&($(id).value=''));
+  if(profData)$('nt-disc').value=profData.disc;
+  $('nt-ano').value='2025';
+  $('ov-nota-title').textContent='Lançar Avaliação';openOv('ov-nota');
+}
+function editNota(id){
+  const n=DB.notas.find(x=>x.id===id);if(!n)return;
+  S.editId.nota=id;
+  $('nt-aluno').innerHTML=DB.alunos.map(a=>`<option value="${a.id}">${a.nome} — ${a.turma}</option>`).join('');
+  $('nt-aluno').value=n.aluno_id;$('nt-disc').value=n.disc;$('nt-ano').value=n.ano;
+  $('nt-t1').value=n.t1;$('nt-t2').value=n.t2;$('nt-t3').value=n.t3||'';$('nt-obs').value=n.obs||'';
+  $('ov-nota-title').textContent='Editar Avaliação';openOv('ov-nota');
+}
+function saveNota(){
+  const t1=+$('nt-t1').value,t2=+$('nt-t2').value;
+  const t3=$('nt-t3').value!==''?+$('nt-t3').value:null;
+  if(isNaN(t1)||t1<0||t1>20||isNaN(t2)||t2<0||t2>20){toast('Notas devem estar entre 0 e 20.','error');return;}
+  if(t3!==null&&(isNaN(t3)||t3<0||t3>20)){toast('3º Trimestre inválido.','error');return;}
+  const obj={aluno_id:$('nt-aluno').value,disc:$('nt-disc').value,ano:$('nt-ano').value,t1,t2,t3,obs:$('nt-obs').value.trim()};
+  if(S.editId.nota){
+    const idx=DB.notas.findIndex(x=>x.id===S.editId.nota);DB.notas[idx]={...DB.notas[idx],...obj};toast('Nota actualizada!');
+  }else{DB.notas.push({id:'n'+genId('nota'),...obj});toast('Nota lançada!');}
+  closeOv('ov-nota');filterNotas();
+}
+function confirmDeleteNota(id){
+  confirm2('Eliminar nota','Remover esta avaliação?','📝',()=>{
+    DB.notas=DB.notas.filter(x=>x.id!==id);filterNotas();toast('Nota eliminada.','info');
+  });
+}
+
+// ─────────────────────────────────────────────────────────
+// ALUNO: MINHAS NOTAS
+// ─────────────────────────────────────────────────────────
+function pageAlunoNotas(){
+  const alunoData=DB.alunos.find(a=>a.user_id===S.user.id)||DB.alunos[0];
+  const minhasNotas=DB.notas.filter(n=>n.aluno_id===alunoData.id);
+  const medias=minhasNotas.map(n=>avgNota(n));
+  const mediaGeral=medias.length?(medias.reduce((a,b)=>a+b,0)/medias.length).toFixed(1):'-';
+  return`
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-header" style="background:var(--c-surface2);">
+      <div><div class="card-title">Boletim de Notas — ${alunoData.nome}</div><div class="card-subtitle">${alunoData.turma} · Ano Lectivo 2025 · Média Geral: <b>${mediaGeral}</b></div></div>
+      <span>${gradeBadge(+mediaGeral||0)}</span>
+    </div>
+  </div>
+  ${minhasNotas.length?minhasNotas.map(n=>{
+    const m=avgNota(n);const pct=Math.round((m/20)*100);
+    return`<div class="grade-subject-card">
+      <div class="gsc-top"><div><div class="gsc-name">${n.disc}</div><div style="font-size:12px;color:var(--c-ink3);">${n.obs?`"${n.obs}"`:'Sem observações'}</div></div>
+      <div style="text-align:right;"><div class="gsc-avg ${gradeClass(m)}">${m}</div><div style="margin-top:4px;">${gradeBadge(m)}</div></div></div>
+      <div class="gsc-trims">
+        <div class="gsc-trim"><div class="gsc-trim-label">1º Trim</div><div class="gsc-trim-val" style="color:${progressColor(n.t1)};">${n.t1}</div></div>
+        <div class="gsc-trim"><div class="gsc-trim-label">2º Trim</div><div class="gsc-trim-val" style="color:${progressColor(n.t2)};">${n.t2}</div></div>
+        <div class="gsc-trim"><div class="gsc-trim-label">3º Trim</div><div class="gsc-trim-val" style="color:${n.t3?progressColor(n.t3):'var(--c-ink3)'};">${n.t3||'—'}</div></div>
+      </div>
+      <div class="progress progress-md"><div class="progress-bar" style="width:${pct}%;background:${progressColor(m)};"></div></div>
+    </div>`;
+  }).join(''):`<div class="empty"><div class="empty-icon">📊</div><div class="empty-title">Sem notas disponíveis</div></div>`}`;
+}
+
+// ─────────────────────────────────────────────────────────
+// HORÁRIOS PAGE
+// ─────────────────────────────────────────────────────────
+const PERIODOS=['07:30–08:15','08:15–09:00','09:00–09:45','10:15–11:00','11:00–11:45','11:45–12:30','14:00–14:45','14:45–15:30'];
+const DIAS=['Segunda','Terça','Quarta','Quinta','Sexta'];
+
+function pageHorarios(){
+  const isAluno=S.user.role==='aluno';
+  const isAdmin=S.user.role==='admin';
+  const turmaOptions=['8ª A','8ª B','9ª A','9ª B','10ª A','10ª B','11ª A','11ª B','12ª A','12ª B'];
+  let defaultTurma='12ª A';
+  if(isAluno){const a=DB.alunos.find(x=>x.user_id===S.user.id)||DB.alunos[0];defaultTurma=a.turma;}
+  return`
+  <div class="filter-row" style="margin-bottom:20px;">
+    ${isAluno?`<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;color:var(--c-ink3);">A visualizar horário da turma</span><span class="tag tag-gold" style="font-size:13px;">${defaultTurma}</span></div>`:
+    `<select class="filter-input" id="sel-turma-hor" onchange="renderHorarioView()"><option value="">Seleccionar turma...</option>${turmaOptions.map(t=>`<option value="${t}"${t===defaultTurma?'selected':''}>${t}</option>`).join('')}</select>`}
+    <div class="filter-spacer"></div>
+    ${isAdmin?`<button class="btn btn-gold" onclick="openAddHorario()">＋ Adicionar Aula</button>`:''}
+  </div>
+  <div id="hor-view"></div>`;
+}
+
+function renderHorarioView(){
+  const isAluno=S.user.role==='aluno';
+  let turma;
+  if(isAluno){const a=DB.alunos.find(x=>x.user_id===S.user.id)||DB.alunos[0];turma=a.turma;}
+  else{const sel=$('sel-turma-hor');turma=sel?sel.value:'';}
+  const el=$('hor-view');if(!el)return;
+  if(!turma){el.innerHTML=`<div class="empty"><div class="empty-icon">📅</div><div class="empty-title">Seleccione uma turma</div></div>`;return;}
+  const aulas=DB.horarios[turma]||[];
+  const isAdmin=S.user.role==='admin';
+  // Build 8 rows x 5 cols grid
+  let rows='';
+  for(let p=0;p<8;p++){
+    rows+=`<div class="sch-time">${PERIODOS[p]}</div>`;
+    for(let d=0;d<5;d++){
+      const aula=aulas.find(a=>a.dia===d&&a.periodo===p);
+      if(aula){
+        const dc=discClass(aula.disc);
+        rows+=`<div class="sch-cell">
+          <div class="sch-lesson ${dc}" title="${aula.prof} · ${aula.sala}">
+            <div class="sch-lesson-disc">${aula.disc}</div>
+            <div class="sch-lesson-room">${aula.sala}</div>
+          </div>
+        </div>`;
+      }else{
+        rows+=`<div class="sch-cell">${isAdmin?`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"><span style="font-size:10px;color:var(--c-border2);cursor:pointer;" onclick="openAddHorarioPrefill(${d},${p},'${turma}')">＋</span></div>`:'&nbsp;'}</div>`;
+      }
+    }
+  }
+  el.innerHTML=`
+  <div class="card" style="overflow:visible;">
+    <div class="card-header" style="background:var(--c-surface2);">
+      <div><div class="card-title">📅 Horário — Turma ${turma}</div><div class="card-subtitle">Ano Lectivo 2025 · ${aulas.length} aula${aulas.length!==1?'s':''} programadas</div></div>
+      ${isAdmin&&aulas.length?`<button class="btn btn-danger btn-sm" onclick="limparHorario('${turma}')">🗑️ Limpar Horário</button>`:''}
+    </div>
+    <div class="card-body" style="overflow-x:auto;">
+      <div class="schedule-grid" style="min-width:480px;">
+        <div class="sch-head"></div>
+        ${DIAS.map(d=>`<div class="sch-head">${d}</div>`).join('')}
+        ${rows}
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:4px;">
+    <div class="card-header"><div class="card-title">Legenda</div></div>
+    <div class="card-body padded" style="display:flex;gap:12px;flex-wrap:wrap;">
+      ${[['math','📐 Ciências Exactas'],['port','📖 Línguas'],['sci','🌿 Ciências Naturais'],['hist','🌍 Ciências Sociais']].map(([c,l])=>`<div style="display:flex;align-items:center;gap:8px;"><div class="sch-lesson ${c}" style="width:20px;height:20px;border-radius:4px;"></div><span style="font-size:12px;color:var(--c-ink2);">${l}</span></div>`).join('')}
+    </div>
+  </div>
+  ${isAdmin?`
+  <div class="card">
+    <div class="card-header"><div class="card-title">Lista de Aulas — ${turma}</div></div>
+    <div class="card-body"><div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Dia</th><th>Horário</th><th>Disciplina</th><th>Professor</th><th>Sala</th><th>Acções</th></tr></thead>
+      <tbody>${aulas.sort((a,b)=>a.dia-b.dia||a.periodo-b.periodo).map(a=>`
+        <tr>
+          <td><span class="tag tag-teal">${DIAS[a.dia]}</span></td>
+          <td class="td-mono td-muted">${PERIODOS[a.periodo]}</td>
+          <td><span class="tag tag-blue">${a.disc}</span></td>
+          <td class="td-muted">${a.prof}</td>
+          <td class="td-mono td-muted">${a.sala}</td>
+          <td><button class="btn btn-danger btn-sm btn-icon" onclick="deleteAula('${turma}','${a.id}')">🗑️</button></td>
+        </tr>`).join('')||`<tr><td colspan="6"><div class="empty" style="padding:20px;"><div class="empty-icon">📅</div><div class="empty-title">Sem aulas</div></div></td></tr>`}
+      </tbody>
+    </table></div></div>
+  </div>`:''}`;
+}
+
+function openAddHorario(){
+  const sel=$('sel-turma-hor');
+  if(sel&&sel.value)$('hor-turma').value=sel.value;
+  $('hor-prof').innerHTML=DB.professores.map(p=>`<option value="${p.nome}">${p.nome} (${p.disc})</option>`).join('');
+  $('hor-sala').value='';openOv('ov-horario');
+}
+function openAddHorarioPrefill(dia,periodo,turma){
+  $('hor-turma').value=turma;$('hor-dia').value=dia;$('hor-periodo').value=periodo;
+  $('hor-prof').innerHTML=DB.professores.map(p=>`<option value="${p.nome}">${p.nome} (${p.disc})</option>`).join('');
+  $('hor-sala').value='';openOv('ov-horario');
+}
+function saveHorario(){
+  const turma=$('hor-turma').value,dia=+$('hor-dia').value,periodo=+$('hor-periodo').value;
+  const disc=$('hor-disc').value,prof=$('hor-prof').value,sala=$('hor-sala').value.trim()||'Sala TBD';
+  if(!DB.horarios[turma])DB.horarios[turma]=[];
+  const exists=DB.horarios[turma].find(a=>a.dia===dia&&a.periodo===periodo);
+  if(exists){toast('Já existe uma aula nesse horário! Remova-a primeiro.','error');return;}
+  const id='h'+genId('hor');
+  DB.horarios[turma].push({id,dia,periodo,disc,prof,sala});
+  toast(`Aula de ${disc} adicionada à ${turma}!`);
+  closeOv('ov-horario');
+  renderHorarioView();
+}
+function deleteAula(turma,id){
+  confirm2('Remover aula','Tem a certeza que deseja remover esta aula do horário?','📅',()=>{
+    if(DB.horarios[turma])DB.horarios[turma]=DB.horarios[turma].filter(a=>a.id!==id);
+    renderHorarioView();toast('Aula removida.','info');
+  });
+}
+function limparHorario(turma){
+  confirm2('Limpar horário',`Tem a certeza que deseja remover TODAS as aulas da turma ${turma}?`,'⚠️',()=>{
+    DB.horarios[turma]=[];renderHorarioView();toast('Horário limpo.','info');
+  });
+}
+
+// ─────────────────────────────────────────────────────────
+// RELATÓRIOS
+// ─────────────────────────────────────────────────────────
+function pageRelatorios(){
+  const discs=[...new Set(DB.notas.map(n=>n.disc))].sort();
+  const turmas=['10ª A','10ª B','11ª A','11ª B','12ª A','12ª B'];
+  return`
+  <div class="g2" style="margin-bottom:20px;">
+    <div class="card">
+      <div class="card-header"><div class="card-title">📊 Desempenho por Disciplina</div></div>
+      <div class="card-body"><div class="table-wrap"><table class="data-table">
+        <thead><tr><th>Disciplina</th><th>Nº Avals.</th><th>Média</th><th>Aprovados</th><th>Reprovados</th><th>Taxa</th></tr></thead>
+        <tbody>${discs.map(d=>{const ns=DB.notas.filter(n=>n.disc===d);const medias=ns.map(n=>avgNota(n));const m=(medias.reduce((a,b)=>a+b,0)/Math.max(medias.length,1)).toFixed(1);const aprov=medias.filter(x=>x>=10).length;const reprov=medias.filter(x=>x<10).length;const pct=Math.round((aprov/Math.max(ns.length,1))*100);return`<tr><td class="td-primary">${d}</td><td class="td-mono">${ns.length}</td><td><span class="grade-avg ${gradeClass(+m)}" style="font-family:'JetBrains Mono',monospace;font-weight:700;">${m}</span></td><td><span class="badge badge-green">${aprov}</span></td><td><span class="badge badge-red">${reprov}</span></td><td><div style="display:flex;align-items:center;gap:8px;"><div class="progress progress-sm" style="width:60px;"><div class="progress-bar" style="width:${pct}%;background:${progressColor(+m)};"></div></div><span style="font-family:'JetBrains Mono',monospace;font-size:11px;">${pct}%</span></div></td></tr>`;}).join('')}
+        </tbody>
+      </table></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">🏫 Desempenho por Turma</div></div>
+      <div class="card-body"><div class="table-wrap"><table class="data-table">
+        <thead><tr><th>Turma</th><th>Alunos</th><th>Média Geral</th><th>Aprovação</th></tr></thead>
+        <tbody>${turmas.map(t=>{const als=DB.alunos.filter(a=>a.turma===t);const ns=DB.notas.filter(n=>als.some(a=>a.id===n.aluno_id));const medias=ns.map(n=>avgNota(n));const m=medias.length?(medias.reduce((a,b)=>a+b,0)/medias.length).toFixed(1):'-';const taxa=medias.length?Math.round((medias.filter(x=>x>=10).length/medias.length)*100):0;return`<tr><td><span class="tag tag-gold">${t}</span></td><td class="td-mono">${als.length}</td><td>${m!=='-'?`<span class="grade-avg ${gradeClass(+m)}" style="font-family:'JetBrains Mono',monospace;font-weight:700;">${m}</span>`:'-'}</td><td><div style="display:flex;align-items:center;gap:8px;"><div class="progress progress-sm" style="width:60px;"><div class="progress-bar" style="width:${taxa}%;background:${taxa>=70?'var(--c-green)':taxa>=50?'var(--c-gold)':'var(--c-red)'};"></div></div><span style="font-family:'JetBrains Mono',monospace;font-size:12px;">${taxa}%</span></div></td></tr>`;}).join('')}
+        </tbody>
+      </table></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">🏆 Ranking de Alunos — Melhores Médias</div></div>
+    <div class="card-body"><div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Pos.</th><th>Aluno</th><th>Turma</th><th>Disciplinas</th><th>Média Geral</th><th>Classificação</th></tr></thead>
+      <tbody>${(()=>{const ranking=DB.alunos.map(a=>{const ns=DB.notas.filter(n=>n.aluno_id===a.id);const m=ns.length?(ns.reduce((s,n)=>s+avgNota(n),0)/ns.length):0;return{a,ns:ns.length,m:+m.toFixed(1)};}).filter(x=>x.ns>0).sort((a,b)=>b.m-a.m).slice(0,8);return ranking.map(({a,ns,m},i)=>`<tr><td style="font-family:'JetBrains Mono',monospace;font-weight:700;color:${i===0?'#c8932a':i===1?'#94a3b8':i===2?'#c2410c':'var(--c-ink3)'};">${i===0?'🥇':i===1?'🥈':i===2?'🥉':`#${i+1}`}</td><td class="td-primary">${a.nome}</td><td><span class="tag tag-gold">${a.turma}</span></td><td class="td-mono">${ns}</td><td><span class="grade-avg ${gradeClass(m)}" style="font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;">${m}</span></td><td>${gradeBadge(m)}</td></tr>`).join('');})()}
+      </tbody>
+    </table></div></div>
+  </div>`;
+}
+
+// ─────────────────────────────────────────────────────────
+// TURMAS
+// ─────────────────────────────────────────────────────────
+function pageTurmas(){return`<div id="turmas-content"></div>`;}
+function renderTurmasPage(){
+  const turmas=['8ª A','8ª B','9ª A','9ª B','10ª A','10ª B','11ª A','11ª B','12ª A','12ª B'];
+  const el=$('turmas-content');if(!el)return;
+  el.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;">${turmas.map(t=>{
+    const als=DB.alunos.filter(a=>a.turma===t);
+    const ns=DB.notas.filter(n=>als.some(a=>a.id===n.aluno_id));
+    const m=ns.length?(ns.reduce((s,n)=>s+avgNota(n),0)/ns.length).toFixed(1):'-';
+    const profs=DB.professores.filter(p=>p.turmas.includes(t));
+    const aulas=DB.horarios[t]||[];
+    return`<div class="card" style="margin-bottom:0;">
+      <div class="card-header" style="background:var(--c-surface2);">
+        <div><div class="card-title">${t}</div><div class="card-subtitle">${als.length} alunos · ${profs.length} professores · ${aulas.length} aulas</div></div>
+        <span class="tag tag-gold">${m!=='-'?`Média: ${m}`:'-'}</span>
+      </div>
+      <div class="card-body padded" style="padding:14px 16px;">
+        <div style="margin-bottom:10px;"><div style="font-size:10px;font-weight:700;color:var(--c-ink3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;">Professores</div>${profs.length?profs.map(p=>`<div style="font-size:12px;color:var(--c-ink2);margin-bottom:3px;">• ${p.nome} <span style="color:var(--c-ink3);">(${p.disc})</span></div>`).join(''):'<div style="font-size:12px;color:var(--c-ink3);">Sem professores atribuídos</div>'}</div>
+        <div><div style="font-size:10px;font-weight:700;color:var(--c-ink3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;">Alunos activos</div>${als.filter(a=>a.estado==='Activo').slice(0,4).map(a=>`<div style="font-size:12px;color:var(--c-ink2);margin-bottom:2px;">• ${a.nome}</div>`).join('')}${als.filter(a=>a.estado==='Activo').length>4?`<div style="font-size:11px;color:var(--c-ink3);margin-top:3px;">+${als.filter(a=>a.estado==='Activo').length-4} mais...</div>`:''}</div>
+        <div style="margin-top:12px;display:flex;gap:8px;">
+          <button class="btn btn-ghost btn-sm" onclick="goToHorarioTurma('${t}')">📅 Horário</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('')}</div>`;
+}
+function goToHorarioTurma(turma){
+  goPage('horarios');
+  setTimeout(()=>{const sel=$('sel-turma-hor');if(sel){sel.value=turma;renderHorarioView();}},100);
+}
+
+// ─────────────────────────────────────────────────────────
+// PERFIL
+// ─────────────────────────────────────────────────────────
+function pagePerfil(){
+  const u=S.user;
+  const isAluno=u.role==='aluno';
+  const isProf=u.role==='professor';
+  const extra=isAluno?DB.alunos.find(a=>a.user_id===u.id)||DB.alunos[0]:isProf?DB.professores.find(p=>p.user_id===u.id)||DB.professores[0]:null;
+  const avatarContent=u.photo?`<img src="${u.photo}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:20px;">`:`<span>${u.nome[0]}</span>`;
+  return`
+  <div class="profile-header">
+    <div class="profile-avatar-wrap">
+      <div class="profile-avatar ${avatarBg(u.role)}" style="color:#fff;" id="profile-avatar-big">${avatarContent}</div>
+      <div class="profile-avatar-change" onclick="triggerPhotoUpload()" title="Alterar foto">📷</div>
+    </div>
+    <div class="profile-info">
+      <div class="profile-name">${u.nome}</div>
+      <div class="profile-role">${u.role==='admin'?'Administrador do Sistema':u.role==='professor'?'Professor':'Aluno'} · AcademiaPro</div>
+      <div class="profile-badges">
+        <span class="badge badge-green">Sessão activa</span>
+        ${u.role==='admin'?'<span class="badge badge-gold">Acesso Total</span>':u.role==='professor'?'<span class="badge badge-teal">Corpo Docente</span>':'<span class="badge badge-blue">Estudante</span>'}
+      </div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Informações da Conta</div></div>
+      <div class="card-body padded">
+        <div class="info-row"><span class="info-label">Nome completo</span><span class="info-value">${u.nome}</span></div>
+        <div class="info-row"><span class="info-label">Utilizador</span><span class="info-value td-mono">${u.username}</span></div>
+        <div class="info-row"><span class="info-label">Email</span><span class="info-value">${u.email}</span></div>
+        <div class="info-row"><span class="info-label">Telefone</span><span class="info-value">${u.tel}</span></div>
+        <div class="info-row"><span class="info-label">Perfil</span><span class="info-value">${estadoBadge('Activo')}</span></div>
+      </div>
+    </div>
+    ${extra?`<div class="card">
+      <div class="card-header"><div class="card-title">${isAluno?'Dados Académicos':'Dados Profissionais'}</div></div>
+      <div class="card-body padded">
+        ${isAluno?`
+          <div class="info-row"><span class="info-label">Nº Matrícula</span><span class="info-value td-mono">${extra.mat}</span></div>
+          <div class="info-row"><span class="info-label">Turma</span><span class="info-value"><span class="tag tag-gold">${extra.turma}</span></span></div>
+          <div class="info-row"><span class="info-label">Data de Nasc.</span><span class="info-value">${extra.nasc}</span></div>
+          <div class="info-row"><span class="info-label">Morada</span><span class="info-value">${extra.morada||'-'}</span></div>
+          <div class="info-row"><span class="info-label">Encarregado</span><span class="info-value">${extra.enc}</span></div>
+          <div class="info-row"><span class="info-label">Estado</span><span class="info-value">${estadoBadge(extra.estado)}</span></div>
+        `:`
+          <div class="info-row"><span class="info-label">Disciplina</span><span class="info-value"><span class="tag tag-teal">${extra.disc}</span></span></div>
+          <div class="info-row"><span class="info-label">Grau</span><span class="info-value">${extra.grau}</span></div>
+          <div class="info-row"><span class="info-label">Turmas</span><span class="info-value">${extra.turmas}</span></div>
+          <div class="info-row"><span class="info-label">Admissão</span><span class="info-value">${extra.admissao||'-'}</span></div>
+          <div class="info-row"><span class="info-label">Estado</span><span class="info-value">${estadoBadge(extra.estado)}</span></div>
+        `}
+      </div>
+    </div>`:''}
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">🔐 Alterar Senha</div><div class="card-subtitle">Disponível para todos os utilizadores</div></div>
+    <div class="card-body padded">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;max-width:600px;">
+        <div class="mf"><label>Senha actual</label><input id="pw-old" type="password" placeholder="••••••••"></div>
+        <div class="mf"><label>Nova senha</label><input id="pw-new" type="password" placeholder="••••••••"></div>
+        <div class="mf"><label>Confirmar</label><input id="pw-conf" type="password" placeholder="••••••••"></div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:16px;" onclick="changePw()">🔐 Actualizar Senha</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">📷 Foto de Perfil</div><div class="card-subtitle">Clique no ícone de câmara acima ou use o botão abaixo</div></div>
+    <div class="card-body padded" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+      <div style="width:64px;height:64px;border-radius:14px;overflow:hidden;border:2px solid var(--c-border);flex-shrink:0;" id="photo-preview-box">
+        ${u.photo?`<img src="${u.photo}" style="width:100%;height:100%;object-fit:cover;" id="photo-preview">`:`<div class="${avatarBg(u.role)}" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:24px;font-weight:900;color:#fff;" id="photo-preview">${u.nome[0]}</div>`}
+      </div>
+      <div>
+        <button class="btn btn-ghost" onclick="triggerPhotoUpload()">📁 Escolher Imagem</button>
+        ${u.photo?`<button class="btn btn-danger" style="margin-left:8px;" onclick="removePhoto()">🗑️ Remover Foto</button>`:''}
+        <div style="font-size:11px;color:var(--c-ink3);margin-top:6px;">Formatos: JPG, PNG · Máx: 2MB</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function triggerPhotoUpload(){$('photo-input').click();}
+function handlePhotoUpload(e){
+  const file=e.target.files[0];if(!file)return;
+  if(file.size>2*1024*1024){toast('Ficheiro demasiado grande (máx 2MB).','error');return;}
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    S.user.photo=ev.target.result;
+    sbAvatarUpdate();
+    toast('Foto actualizada!');
+    // refresh profile if on that page
+    if(S.page==='perfil')goPage('perfil');
+  };
+  reader.readAsDataURL(file);
+  e.target.value='';
+}
+function removePhoto(){
+  S.user.photo=null;sbAvatarUpdate();toast('Foto removida.','info');goPage('perfil');
+}
+function changePw(){
+  const old=$('pw-old').value,nw=$('pw-new').value,conf=$('pw-conf').value;
+  if(old!==S.user.password){toast('Senha actual incorrecta.','error');return;}
+  if(nw.length<4){toast('A nova senha deve ter pelo menos 4 caracteres.','error');return;}
+  if(nw!==conf){toast('As senhas não coincidem.','error');return;}
+  const idx=DB.users.findIndex(u=>u.id===S.user.id);
+  DB.users[idx].password=nw;S.user.password=nw;
+  ['pw-old','pw-new','pw-conf'].forEach(id=>$(id)&&($(id).value=''));
+  toast('Senha actualizada!');
+}
+
+// ─────────────────────────────────────────────────────────
+// GLOBAL SEARCH
+// ─────────────────────────────────────────────────────────
+function globalSearch(q){
+  if(!q)return;q=q.toLowerCase();
+  const aluno=DB.alunos.find(a=>a.nome.toLowerCase().includes(q));
+  const prof=DB.professores.find(p=>p.nome.toLowerCase().includes(q));
+  if(aluno&&S.user.role!=='aluno')goPage('alunos');
+  else if(prof&&S.user.role==='admin')goPage('professores');
+}
+</script>
+</body>
+</html>
